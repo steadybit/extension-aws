@@ -1,8 +1,18 @@
 # Changelog
 
-## Unreleased
+## v2.5.1
 
+- chore(deps): bump github.com/KimMachineGun/automemlimit
+- chore(deps): bump github.com/steadybit/action-kit/go/action_kit_test
+- chore(deps): bump github.com/steadybit/extension-kit
+- chore(deps): bump the aws-sdk group with 13 updates
+- chore(deps): bump the aws-sdk group with 25 updates
+- chore: remove invalid artifacthub.io/images annotation
+- ci: CLA check with a GitHub App token (#1063)
+- ci: restart test environments without the deployer token (#1069)
+- ci: stop passing unused secrets to the shared workflow (#1065)
 - feat: identify the extension's AWS API calls with the AWS Partner Revenue Measurement user agent of the Steadybit Marketplace product (opt out with `aws.partnerRevenueMeasurement.enabled=false` / `STEADYBIT_EXTENSION_PARTNER_REVENUE_MEASUREMENT_DISABLED=true`)
+- feat: send the AWS Partner Revenue Measurement user agent (#1070)
 
 ## v2.5.0
 
