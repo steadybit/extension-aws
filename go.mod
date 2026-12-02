@@ -37,13 +37,13 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/sosodev/duration v1.4.0
 	github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2
-	github.com/steadybit/action-kit/go/action_kit_sdk v1.4.1
+	github.com/steadybit/action-kit/go/action_kit_sdk v1.4.3
 	github.com/steadybit/action-kit/go/action_kit_test v1.4.17
 	github.com/steadybit/discovery-kit/go/discovery_kit_api v1.7.2
 	github.com/steadybit/discovery-kit/go/discovery_kit_commons v0.3.2
-	github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.5.1
+	github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.5.2
 	github.com/steadybit/discovery-kit/go/discovery_kit_test v1.2.2
-	github.com/steadybit/extension-kit v1.13.1
+	github.com/steadybit/extension-kit v1.13.2
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/localstack v0.45.0
