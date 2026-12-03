@@ -268,3 +268,25 @@ func TestStartInstanceStateChangeForwardsError(t *testing.T) {
 
 	api.AssertExpectations(t)
 }
+
+func TestEc2InstanceStateAction_UnknownAction(t *testing.T) {
+	// Given
+	api := new(ec2ClientApiMock)
+	action := ec2InstanceStateAction{clientProvider: func(account string, region string, role *string) (ec2InstanceStateChangeApi, error) {
+		return api, nil
+	}}
+
+	// When
+	result, err := action.Start(context.Background(), &InstanceStateChangeState{
+		Account:    "42",
+		Region:     "us-west-1",
+		InstanceId: "dev-worker-1",
+		Action:     "unsupported",
+	})
+
+	// Then
+	assert.ErrorContains(t, err, "Unknown state change attack 'unsupported' for instance 'dev-worker-1'")
+	assert.Nil(t, result)
+
+	api.AssertExpectations(t)
+}
