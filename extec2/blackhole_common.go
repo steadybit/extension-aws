@@ -134,7 +134,10 @@ func startBlackhole(ctx context.Context, state *BlackholeState, clientProvider f
 	}
 
 	if err != nil {
-		_ = rollbackBlackholeViaTags(ctx, state, clientEc2)
+		if rollbackErr := rollbackBlackholeViaTags(ctx, state, clientEc2); rollbackErr != nil {
+			log.Error().Err(rollbackErr).Msgf("Failed to roll back network ACLs in AWS account %s and region %s", state.ExtensionAwsAccount, state.TargetRegion)
+			err = extension_kit.ToError(fmt.Sprintf("%s. Rolling back the network ACLs in AWS account %s and region %s also failed, traffic may still be blocked", extension_kit.WrapError(err).Title, state.ExtensionAwsAccount, state.TargetRegion), fmt.Errorf("%s; rollback: %s", err.Error(), rollbackErr.Error()))
+		}
 	}
 	return nil, err
 }
