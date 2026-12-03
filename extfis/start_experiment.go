@@ -156,14 +156,14 @@ type FisStatusExperimentClient interface {
 func statusExperiment(ctx context.Context, state *FisExperimentState, clientProvider func(account string, region string, role *string) (FisStatusExperimentClient, error)) (*action_kit_api.StatusResult, error) {
 	client, err := clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to initialize FIS client for AWS account %s", err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize FIS client for AWS account %s and region %s", state.Account, state.Region), err)
 	}
 
 	experiment, err := client.GetExperiment(ctx, new(fis.GetExperimentInput{
 		Id: &state.ExperimentId,
 	}))
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to fetch experiment", err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to fetch FIS experiment %s in AWS account %s and region %s", state.ExperimentId, state.Account, state.Region), err)
 	}
 
 	result := action_kit_api.StatusResult{}
@@ -231,14 +231,14 @@ func (f FisExperimentAction) Stop(ctx context.Context, state *FisExperimentState
 func stopExperiment(ctx context.Context, state *FisExperimentState, clientProvider func(account string, region string, role *string) (FisStopExperimentClient, error)) (*action_kit_api.StopResult, error) {
 	client, err := clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to initialize FIS client for AWS account %s", err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize FIS client for AWS account %s and region %s", state.Account, state.Region), err)
 	}
 
 	experiment, err := client.GetExperiment(ctx, new(fis.GetExperimentInput{
 		Id: &state.ExperimentId,
 	}))
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to fetch experiment", err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to fetch FIS experiment %s in AWS account %s and region %s", state.ExperimentId, state.Account, state.Region), err)
 	}
 
 	status := experiment.Experiment.State.Status
