@@ -115,7 +115,7 @@ func getTargetsForAccount(account *utils.AwsAccess, ctx context.Context) ([]disc
 	if err != nil {
 		var re *awshttp.ResponseError
 		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
-			return nil, fmt.Errorf("Not Authorized to discover ecs-task for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ECS=true: %w", account.AccountNumber, err)
+			return nil, fmt.Errorf("not authorized to discover ecs-task for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ECS=true: %w", account.AccountNumber, err)
 		}
 		return nil, err
 	}
