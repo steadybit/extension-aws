@@ -15,7 +15,6 @@ import (
 	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	"github.com/aws/aws-sdk-go-v2/service/autoscaling"
 	"github.com/aws/aws-sdk-go-v2/service/autoscaling/types"
-	"github.com/rs/zerolog/log"
 	"github.com/steadybit/discovery-kit/go/discovery_kit_api"
 	"github.com/steadybit/discovery-kit/go/discovery_kit_sdk"
 	"github.com/steadybit/extension-aws/v2/config"
@@ -143,8 +142,7 @@ func getAsgTargetsForAccount(account *utils.AwsAccess, ctx context.Context) ([]d
 	if err != nil {
 		var re *awshttp.ResponseError
 		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
-			log.Error().Msgf("Not Authorized to discover Auto Scaling groups for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ASG=true. Details: %s", account.AccountNumber, re.Error())
-			return []discovery_kit_api.Target{}, nil
+			return nil, fmt.Errorf("Not Authorized to discover Auto Scaling groups for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ASG=true: %w", account.AccountNumber, err)
 		}
 		return nil, err
 	}
