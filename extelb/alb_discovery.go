@@ -15,7 +15,6 @@ import (
 	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
-	"github.com/rs/zerolog/log"
 	"github.com/steadybit/discovery-kit/go/discovery_kit_api"
 	"github.com/steadybit/discovery-kit/go/discovery_kit_commons"
 	"github.com/steadybit/discovery-kit/go/discovery_kit_sdk"
@@ -108,8 +107,7 @@ func getTargetsForAccount(account *utils.AwsAccess, ctx context.Context) ([]disc
 	if err != nil {
 		var re *awshttp.ResponseError
 		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
-			log.Error().Msgf("Not Authorized to discover albs for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ELB=true. Details: %s", account.AccountNumber, re.Error())
-			return []discovery_kit_api.Target{}, nil
+			return nil, fmt.Errorf("Not Authorized to discover albs for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ELB=true: %w", account.AccountNumber, err)
 		}
 		return nil, err
 	}
