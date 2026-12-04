@@ -98,7 +98,7 @@ func (e *albDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescrip
 }
 
 func (e *albDiscovery) DiscoverTargets(ctx context.Context) ([]discovery_kit_api.Target, error) {
-	return utils.ForEveryConfiguredAwsAccess(getTargetsForAccount, ctx, "ecs-task")
+	return utils.ForEveryConfiguredAwsAccess(getTargetsForAccount, ctx, "alb")
 }
 
 func getTargetsForAccount(account *utils.AwsAccess, ctx context.Context) ([]discovery_kit_api.Target, error) {
