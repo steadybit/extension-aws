@@ -107,6 +107,17 @@ func TestForEachAccountWithRoleAssumptionAndError(t *testing.T) {
 	require.Equal(t, []string{"11111111@eu-central-1@arn:aws:iam::11111111:role/test", "11111111@us-east-1@arn:aws:iam::11111111:role/test", "33333333@us-east-1@arn:aws:iam::33333333:role/test1", "33333333@us-east-1@arn:aws:iam::33333333:role/test2"}, values)
 }
 
+func TestForEachAccountReportsErrorWhenEveryAccountFails(t *testing.T) {
+	config.Config.WorkerThreads = 1
+	accounts = getTestAccountsWithoutRoleAssumption()
+
+	result, err := ForEveryConfiguredAwsAccess(getTestFunction(new("12345678"), nil), context.Background(), "discovery")
+
+	require.ErrorContains(t, err, "failed to collect discovery in all configured AWS accounts")
+	require.ErrorContains(t, err, "account 12345678, region us-east-1: damn broken discovery")
+	require.Nil(t, result)
+}
+
 func TestForEachAccountWithRoleAssumptionAndEmptyLists(t *testing.T) {
 	config.Config.WorkerThreads = 4
 	accounts = getTestAccountsWithRoleAssumption()

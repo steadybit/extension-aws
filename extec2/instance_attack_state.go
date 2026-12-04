@@ -154,6 +154,8 @@ func (e *ec2InstanceStateAction) Start(ctx context.Context, state *InstanceState
 			InstanceIds: instanceIds,
 		}
 		_, err = client.StartInstances(ctx, &in)
+	} else {
+		return nil, extension_kit.ToError(fmt.Sprintf("Unknown state change attack '%s' for instance '%s'", state.Action, state.InstanceId), nil)
 	}
 
 	if err != nil {

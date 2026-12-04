@@ -5,6 +5,7 @@ package utils
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials/stscreds"
@@ -122,6 +123,7 @@ func ForEveryConfiguredAwsAccess(supplier func(account *AwsAccess, ctx context.C
 	if count > 0 {
 		accountsChannel := make(chan AwsAccess, count)
 		resultsChannel := make(chan []discovery_kit_api.Target, count)
+		errorsChannel := make(chan error, count)
 		for w := 1; w <= extConfig.Config.WorkerThreads; w++ {
 			go func(w int, accounts <-chan AwsAccess, result <-chan []discovery_kit_api.Target) {
 				for account := range accounts {
@@ -129,6 +131,9 @@ func ForEveryConfiguredAwsAccess(supplier func(account *AwsAccess, ctx context.C
 					eachResult, eachErr := supplier(&account, ctx)
 					if eachErr != nil {
 						log.Err(eachErr).Str("role", aws.ToString(account.AssumeRole)).Str("account", account.AccountNumber).Str("region", account.Region).Msgf("Failed to collect %s", discovery)
+						errorsChannel <- fmt.Errorf("account %s, region %s: %w", account.AccountNumber, account.Region, eachErr)
+					} else {
+						errorsChannel <- nil
 					}
 					resultsChannel <- eachResult
 				}
@@ -139,11 +144,20 @@ func ForEveryConfiguredAwsAccess(supplier func(account *AwsAccess, ctx context.C
 		}
 		close(accountsChannel)
 		resultTargets := make([]discovery_kit_api.Target, 0)
+		var errs []error
 		for a := 1; a <= count; a++ {
 			targets := <-resultsChannel
 			if targets != nil {
 				resultTargets = append(resultTargets, targets...)
 			}
+			if err := <-errorsChannel; err != nil {
+				errs = append(errs, err)
+			}
+		}
+		// Only fail when no account could be discovered: returning an error for a partial failure would drop the
+		// targets of the healthy accounts, while an empty result with a nil error would wipe all targets silently.
+		if len(errs) == count {
+			return nil, fmt.Errorf("failed to collect %s in all configured AWS accounts: %w", discovery, errors.Join(errs...))
 		}
 		return resultTargets, nil
 	}
