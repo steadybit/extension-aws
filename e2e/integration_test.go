@@ -92,6 +92,16 @@ func validateDiscovery(t *testing.T, _ *e2e.Minikube, e *e2e.Extension) {
 			"GET /com.steadybit.extension_aws.ecs-task/discovery/discovered-targets",
 			"GET /com.steadybit.extension_aws.elasticache.node-group/discovery/discovered-targets",
 			"GET /com.steadybit.extension_aws.msk.cluster.broker/discovery/discovered-targets",
+			//localstack only starts lambda and ec2, so these discoveries report the failed API call as an error
+			"GET /com.steadybit.extension_aws.dynamodb.table/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.eks.cluster/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.eks.nodegroup/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.asg/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.mq.broker/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.eventbridge.rule/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.apigateway/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.sqs.queue/discovery/discovered-targets",
+			"GET /com.steadybit.extension_aws.nlb/discovery/discovered-targets",
 		}
 		for _, i := range ignorable {
 			if strings.Contains(err.Error(), i) {

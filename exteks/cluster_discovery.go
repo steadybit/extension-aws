@@ -136,8 +136,7 @@ func getEksClusterTargets(account *utils.AwsAccess, ctx context.Context) ([]disc
 	if err != nil {
 		var re *awshttp.ResponseError
 		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
-			log.Error().Msgf("Not Authorized to discover EKS clusters for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_EKS=true. Details: %s", account.AccountNumber, re.Error())
-			return []discovery_kit_api.Target{}, nil
+			return nil, fmt.Errorf("not authorized to discover EKS clusters for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_EKS=true: %w", account.AccountNumber, err)
 		}
 		return nil, err
 	}
