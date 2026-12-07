@@ -105,7 +105,7 @@ func getEc2SubnetsForAccount(account *utils.AwsAccess, ctx context.Context) ([]d
 	if err != nil {
 		var re *awshttp.ResponseError
 		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
-			return nil, fmt.Errorf("not authorized to discover ec2-subnets for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_SUBNET=true: %w", account.AccountNumber, err)
+			return nil, fmt.Errorf("not authorized to discover EC2 subnets for account %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_SUBNET=true: %w", account.AccountNumber, err)
 		}
 		return nil, err
 	}
