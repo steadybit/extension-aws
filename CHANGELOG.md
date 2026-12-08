@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: sentence case for action names, parameter labels, prefill queries, target type and attribute labels, widget titles and error titles, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md). Long error titles are split into a short title and a detail, and descriptions end with a full stop.
+
 ## v2.5.2
 
 - chore(deps): bump extension-kit to v1.13.1 and discovery-kit SDK to v1.5.1
