@@ -122,7 +122,7 @@ func startExperiment(ctx context.Context, state *FisExperimentState, clientProvi
 
 	clientToken, err := uuid.NewRandom()
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to generate a random client-token.", err)
+		return nil, extension_kit.ToError("Failed to generate a random client-token", err)
 	}
 
 	input := fis.StartExperimentInput{
@@ -179,7 +179,7 @@ func statusExperiment(ctx context.Context, state *FisExperimentState, clientProv
 			result.Completed = true
 		} else if experiment.Experiment.State.Status == types.ExperimentStatusFailed {
 			result.Error = new(action_kit_api.ActionKitError{
-				Title:  "FIS Experiment failed",
+				Title:  "FIS experiment failed",
 				Detail: experiment.Experiment.State.Reason,
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})

@@ -155,7 +155,7 @@ func (e *ecsTaskSsmAction) Prepare(ctx context.Context, state *TaskSsmActionStat
 	if managedInstanceId, err := e.findManagedInstance(ctx, client, state.TaskArn); err == nil {
 		state.ManagedInstanceId = managedInstanceId
 	} else {
-		prepareErr := extension_kit.ToError(fmt.Sprintf("Failed to find managed instance for ECS Task %s", state.TaskArn), err)
+		prepareErr := extension_kit.ToError(fmt.Sprintf("Failed to find managed instance for ECS task %s", state.TaskArn), err)
 
 		if errors.Is(err, errorManagedInstanceNotFound) {
 			if slices.Contains(request.Target.Attributes["aws-ecs.task.enable-execute-command"], "true") {
@@ -220,7 +220,7 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		if isErrInvocationDoesNotExist(err) {
 			return nil, nil
 		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed get status for %s on ECS Task %s", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
 		}
 	}
 
@@ -233,9 +233,9 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 	//As the command will be stuck "InProgress" if the executing managed instance has vanished, we need to check if it still there, so we don't wait on the command timeout.
 	if _, err := e.findManagedInstance(ctx, client, state.TaskArn); err != nil {
 		if errors.Is(err, errorManagedInstanceNotFound) {
-			return nil, extension_kit.ToError(fmt.Sprintf("Managed instance for %s on ECS Task %s went offline during attack.", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Managed instance for %s on ECS task %s went offline during attack", e.description.Label, state.TaskArn), err)
 		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Check on managed instance for %s on ECS Task %s failed", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Check on managed instance for %s on ECS task %s failed", e.description.Label, state.TaskArn), err)
 		}
 	}
 
@@ -259,12 +259,12 @@ func (e *ecsTaskSsmAction) Stop(ctx context.Context, state *TaskSsmActionState) 
 	}
 
 	if _, err := client.CancelCommand(ctx, &ssm.CancelCommandInput{CommandId: &state.CommandId, InstanceIds: []string{state.ManagedInstanceId}}); err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to cancel SSM command (%s) for %s on ECS Task %s", state.CommandId, e.description.Label, state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to cancel SSM command (%s) for %s on ECS task %s", state.CommandId, e.description.Label, state.TaskArn), err)
 	}
 
 	output, err := ssm.NewCommandExecutedWaiter(client, withCommandStatusRetryable()).WaitForOutput(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId}, maxWaitForOutput)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to await end of %s on ECS Task %s", e.description.Label, state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to await end of %s on ECS task %s", e.description.Label, state.TaskArn), err)
 	}
 
 	rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output)

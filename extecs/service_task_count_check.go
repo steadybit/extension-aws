@@ -139,7 +139,7 @@ func (f EcsServiceTaskCountCheckAction) Describe() action_kit_api.ActionDescript
 func (f EcsServiceTaskCountCheckAction) Prepare(_ context.Context, state *EcsServiceTaskCountCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config EcsServiceTaskCountCheckConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extensionkit.ToError("Failed to unmarshal the config.", err)
+		return nil, extensionkit.ToError("Failed to unmarshal the config", err)
 	}
 
 	awsAccount := extutil.MustHaveValue(request.Target.Attributes, "aws.account")[0]

@@ -113,17 +113,17 @@ func (a *apigatewayThrottleAttack) Prepare(ctx context.Context, state *ApiGatewa
 
 	protocols := request.Target.Attributes["aws.apigateway.api.protocol-type"]
 	if len(protocols) == 0 {
-		return nil, extension_kit.ToError("Target is missing aws.apigateway.api.protocol-type attribute.", nil)
+		return nil, extension_kit.ToError("Target is missing aws.apigateway.api.protocol-type attribute", nil)
 	}
 	state.ProtocolType = protocols[0]
 	if state.ProtocolType != protocolREST && state.ProtocolType != protocolHTTP {
-		return nil, extension_kit.ToError(fmt.Sprintf("Throttle attack does not support protocol-type %q. Supported: REST, HTTP.", state.ProtocolType), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Throttle attack does not support protocol-type %q. Supported: REST, HTTP", state.ProtocolType), nil)
 	}
 
 	rateLimit := extutil.ToInt(request.Config["rateLimit"])
 	burstLimit := extutil.ToInt(request.Config["burstLimit"])
 	if rateLimit < 0 || burstLimit < 0 {
-		return nil, extension_kit.ToError("rateLimit and burstLimit must not be negative.", nil)
+		return nil, extension_kit.ToError("rateLimit and burstLimit must not be negative", nil)
 	}
 	state.TargetRateLimit = float64(rateLimit)
 	state.TargetBurstLimit = int32(burstLimit)
@@ -179,7 +179,7 @@ func (a *apigatewayThrottleAttack) prepareHttp(ctx context.Context, state *ApiGa
 	// HTTP $default stage on quick-created APIs is managed by API Gateway and cannot be modified — surface
 	// the constraint here instead of letting UpdateStage fail mid-experiment with a less obvious error.
 	if stageOut.ApiGatewayManaged != nil && *stageOut.ApiGatewayManaged {
-		return extension_kit.ToError(fmt.Sprintf("HTTP API stage %s/%s is managed by API Gateway and cannot be modified.", state.ApiId, state.StageName), nil)
+		return extension_kit.ToError(fmt.Sprintf("HTTP API stage %s/%s is managed by API Gateway and cannot be modified", state.ApiId, state.StageName), nil)
 	}
 	if stageOut.DefaultRouteSettings != nil {
 		// Snapshot DefaultRouteSettings as JSON so we can restore non-throttle fields verbatim on Stop;

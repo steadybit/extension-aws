@@ -107,7 +107,7 @@ func (a *asgSuspendProcessesAttack) Prepare(_ context.Context, state *AsgAttackS
 
 	requested := extutil.ToStringArray(request.Config["processes"])
 	if len(requested) == 0 {
-		return nil, extension_kit.ToError("No processes selected to suspend.", nil)
+		return nil, extension_kit.ToError("No processes selected to suspend", nil)
 	}
 
 	toSuspend := make([]string, 0, len(requested))

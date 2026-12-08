@@ -93,7 +93,7 @@ func (a *queueVisibilityTimeoutAttack) Prepare(ctx context.Context, state *Queue
 
 	target := extutil.ToInt(request.Config["visibilityTimeoutSeconds"])
 	if target < 0 || target > 43200 {
-		return nil, extension_kit.ToError("visibilityTimeoutSeconds must be between 0 and 43200 (12 hours).", nil)
+		return nil, extension_kit.ToError("visibilityTimeoutSeconds must be between 0 and 43200 (12 hours)", nil)
 	}
 	state.TargetVisibilityTimeout = int32(target)
 

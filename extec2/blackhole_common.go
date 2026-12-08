@@ -55,10 +55,10 @@ func prepareBlackhole(ctx context.Context, state *BlackholeState, request action
 	//Get Extension Account
 	protectedAccounts := getProtectedAWSAccounts(ctx, clientImds, extensionRootAccountNumber)
 	if len(protectedAccounts) == 0 {
-		return nil, extension_kit.ToError("Could not get AWS Account of the extension. Attack is disabled to prevent an extension lockout.", nil)
+		return nil, extension_kit.ExtensionError{Title: "Could not get AWS account of the extension", Detail: new("Attack is disabled to prevent an extension lockout.")}
 	}
 	if slices.Contains(protectedAccounts, targetAccount) {
-		return nil, extension_kit.ToError(fmt.Sprintf("The extension is running in a protected AWS account (%s). Attack is disabled to prevent an extension lockout.", protectedAccounts), nil)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("The extension is running in a protected AWS account (%s)", protectedAccounts), Detail: new("Attack is disabled to prevent an extension lockout.")}
 	}
 
 	agentAwsAccountId := ""
@@ -67,11 +67,11 @@ func prepareBlackhole(ctx context.Context, state *BlackholeState, request action
 	}
 
 	if agentAwsAccountId == "" {
-		return nil, extension_kit.ToError("Could not get AWS Account of the agent. Attack is disabled to prevent an agent lockout. Please check https://github.com/steadybit/extension-aws#agent-lockout---requirements", nil)
+		return nil, extension_kit.ExtensionError{Title: "Could not get AWS account of the agent", Detail: new("Attack is disabled to prevent an agent lockout. Please check https://github.com/steadybit/extension-aws#agent-lockout---requirements")}
 	}
 
 	if targetAccount == agentAwsAccountId {
-		return nil, extension_kit.ToError(fmt.Sprintf("The agent is running in the same AWS account (%s) as the target. Attack is disabled to prevent an agent lockout.", agentAwsAccountId), nil)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("The agent is running in the same AWS account (%s) as the target", agentAwsAccountId), Detail: new("Attack is disabled to prevent an agent lockout.")}
 	}
 
 	// Get Target Subnets

@@ -59,7 +59,7 @@ func TestEc2InstanceStateAction_Prepare(t *testing.T) {
 					},
 				}),
 			}),
-			wantedError: extension_kit.ToError("Missing attack action parameter.", nil),
+			wantedError: extension_kit.ToError("Missing attack action parameter", nil),
 		},
 	}
 

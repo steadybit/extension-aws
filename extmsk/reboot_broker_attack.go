@@ -67,7 +67,7 @@ func (f mskRebootBrokerAttack) Prepare(_ context.Context, state *KafkaAttackStat
 func (f mskRebootBrokerAttack) Start(ctx context.Context, state *KafkaAttackState) (*action_kit_api.StartResult, error) {
 	client, err := f.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize Msk client for AWS account %s", state.Account), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize MSK client for AWS account %s", state.Account), err)
 	}
 
 	input := kafka.RebootBrokerInput{
@@ -81,7 +81,7 @@ func (f mskRebootBrokerAttack) Start(ctx context.Context, state *KafkaAttackStat
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("MSK kafka cluster %s broker %s reboot triggered", state.ClusterName, state.BrokerID),
+			Message: fmt.Sprintf("MSK Kafka cluster %s broker %s reboot triggered", state.ClusterName, state.BrokerID),
 		}},
 	}, nil
 

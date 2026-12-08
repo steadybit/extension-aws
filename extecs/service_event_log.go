@@ -81,7 +81,7 @@ func (f EcsServiceEventLogAction) Describe() action_kit_api.ActionDescription {
 		Widgets: new([]action_kit_api.Widget{
 			action_kit_api.LogWidget{
 				Type:    action_kit_api.ComSteadybitWidgetLog,
-				Title:   "Service Events",
+				Title:   "Service events",
 				LogType: LogType,
 			},
 		}),

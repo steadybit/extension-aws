@@ -113,7 +113,7 @@ func getNlbs(ctx context.Context, api NlbDiscoveryApi, ec2Util albDiscoveryEc2Ut
 	for paginator.HasMorePages() {
 		output, err := paginator.NextPage(ctx)
 		if err != nil {
-			return nil, extension_kit.ToError("Failed to fetch load balancers.", err)
+			return nil, extension_kit.ToError("Failed to fetch load balancers", err)
 		}
 		lbPages := utils.SplitIntoPages(output.LoadBalancers, describeTagsMaxPagesize)
 		for _, lbPage := range lbPages {
@@ -128,7 +128,7 @@ func getNlbs(ctx context.Context, api NlbDiscoveryApi, ec2Util albDiscoveryEc2Ut
 			}
 			tagsResult, err := api.DescribeTags(ctx, &elasticloadbalancingv2.DescribeTagsInput{ResourceArns: lbArns})
 			if err != nil {
-				return nil, extension_kit.ToError("Failed to fetch tags.", err)
+				return nil, extension_kit.ToError("Failed to fetch tags", err)
 			}
 
 			for _, lb := range lbPage {
@@ -147,12 +147,12 @@ func getNlbs(ctx context.Context, api NlbDiscoveryApi, ec2Util albDiscoveryEc2Ut
 
 				listenersOut, err := api.DescribeListeners(ctx, &elasticloadbalancingv2.DescribeListenersInput{LoadBalancerArn: lb.LoadBalancerArn})
 				if err != nil {
-					return nil, extension_kit.ToError("Failed to fetch NLB listeners.", err)
+					return nil, extension_kit.ToError("Failed to fetch NLB listeners", err)
 				}
 
 				attrsOut, err := api.DescribeLoadBalancerAttributes(ctx, &elasticloadbalancingv2.DescribeLoadBalancerAttributesInput{LoadBalancerArn: lb.LoadBalancerArn})
 				if err != nil {
-					return nil, extension_kit.ToError("Failed to fetch NLB attributes.", err)
+					return nil, extension_kit.ToError("Failed to fetch NLB attributes", err)
 				}
 
 				result = append(result, toNlbTarget(&lb, tags, listenersOut.Listeners, attrsOut.Attributes, ec2Util, account.AccountNumber, account.Region, account.AssumeRole))

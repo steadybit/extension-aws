@@ -390,7 +390,7 @@ func (e *albStaticResponseAction) Start(ctx context.Context, state *AlbStaticRes
 		Tags: ruleTags(state),
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to add rule to listener '%s'.", state.ListenerArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to add rule to listener '%s'", state.ListenerArn), err)
 	}
 	log.Info().Msgf("Created rule '%s'.", *createRuleResponse.Rules[0].RuleArn)
 
@@ -420,7 +420,7 @@ func reprioritizeIfNecessary(ctx context.Context, client *albStaticResponseApi, 
 				},
 			})
 			if err != nil {
-				return extension_kit.ToError(fmt.Sprintf("Failed to add tags to rule '%s'.", *rule.RuleArn), err)
+				return extension_kit.ToError(fmt.Sprintf("Failed to add tags to rule '%s'", *rule.RuleArn), err)
 			}
 		}
 		log.Info().Msgf("Add steadybit tags for %d rules of listener '%s'.", len(repriorityPairs), state.ListenerArn)
@@ -429,7 +429,7 @@ func reprioritizeIfNecessary(ctx context.Context, client *albStaticResponseApi, 
 			RulePriorities: repriorityPairs,
 		})
 		if err != nil {
-			return extension_kit.ToError(fmt.Sprintf("Failed to reprioritize %d rules.", len(repriorityPairs)), err)
+			return extension_kit.ToError(fmt.Sprintf("Failed to reprioritize %d rules", len(repriorityPairs)), err)
 		}
 		log.Info().Msgf("Reprioritized %d rules for listener '%s'", len(repriorityPairs), state.ListenerArn)
 	}
@@ -579,7 +579,7 @@ func restoreOldPriorities(ctx context.Context, client *albStaticResponseApi, sta
 			RulePriorities: restorePriorities,
 		})
 		if err != nil {
-			return extension_kit.ToError("Failed to restore old rule priorities.", err)
+			return extension_kit.ToError("Failed to restore old rule priorities", err)
 		}
 		log.Info().Msgf("Restored priority for %d rules for listener '%s'", len(restorePriorities), state.ListenerArn)
 	}

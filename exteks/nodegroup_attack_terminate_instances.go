@@ -103,7 +103,7 @@ func (a *eksNodegroupTerminateInstancesAttack) Prepare(ctx context.Context, stat
 
 	pct := extutil.ToInt(request.Config["percentage"])
 	if pct < 1 || pct > 100 {
-		return nil, extension_kit.ToError("percentage must be between 1 and 100.", nil)
+		return nil, extension_kit.ToError("percentage must be between 1 and 100", nil)
 	}
 	state.Percentage = pct
 
@@ -186,7 +186,7 @@ func (a *eksNodegroupTerminateInstancesAttack) Prepare(ctx context.Context, stat
 
 func (a *eksNodegroupTerminateInstancesAttack) Start(ctx context.Context, state *EksNodegroupTerminateInstancesAttackState) (*action_kit_api.StartResult, error) {
 	if len(state.InstanceIds) == 0 {
-		return nil, extension_kit.ToError("No instances selected for termination.", nil)
+		return nil, extension_kit.ToError("No instances selected for termination", nil)
 	}
 	ec2Client, err := a.ec2ClientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {

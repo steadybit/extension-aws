@@ -66,7 +66,7 @@ func (f elasticacheNodeGroupFailoverAttack) Prepare(_ context.Context, state *El
 func (f elasticacheNodeGroupFailoverAttack) Start(ctx context.Context, state *ElasticacheClusterAttackState) (*action_kit_api.StartResult, error) {
 	client, err := f.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize Elasticache client for AWS account %s", state.Account), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize ElastiCache client for AWS account %s", state.Account), err)
 	}
 
 	input := elasticache.TestFailoverInput{
@@ -75,12 +75,12 @@ func (f elasticacheNodeGroupFailoverAttack) Start(ctx context.Context, state *El
 	}
 	_, err = client.TestFailover(ctx, &input)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to failover elasticache nodegroup", err)
+		return nil, extension_kit.ToError("Failed to failover ElastiCache nodegroup", err)
 	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("Elasticache replication group %s for nodegroup %s failover triggered", state.ReplicationGroupID, state.NodeGroupID),
+			Message: fmt.Sprintf("ElastiCache replication group %s for nodegroup %s failover triggered", state.ReplicationGroupID, state.NodeGroupID),
 		}},
 	}, nil
 

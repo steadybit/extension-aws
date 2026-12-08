@@ -108,7 +108,7 @@ func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 func (e *ec2InstanceStateAction) Prepare(_ context.Context, state *InstanceStateChangeState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	action := request.Config["action"]
 	if action == nil {
-		return nil, extension_kit.ToError("Missing attack action parameter.", nil)
+		return nil, extension_kit.ToError("Missing attack action parameter", nil)
 	}
 
 	state.Account = extutil.MustHaveValue(request.Target.Attributes, "aws.account")[0]
