@@ -34,7 +34,7 @@ func (f rdsInstanceStopAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stop", rdsInstanceTargetId),
 		Label:       "Trigger DB instance stop",
-		Description: "Triggers stopping a DB instance",
+		Description: "Triggers stopping a DB instance.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(rdsIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{

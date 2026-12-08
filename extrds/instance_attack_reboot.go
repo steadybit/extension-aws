@@ -32,7 +32,7 @@ func (f rdsInstanceRebootAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.reboot", rdsInstanceTargetId),
 		Label:       "Trigger DB instance reboot",
-		Description: "Triggers rebooting a database instance",
+		Description: "Triggers rebooting a database instance.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(rdsIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{

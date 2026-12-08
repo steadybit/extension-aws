@@ -48,7 +48,7 @@ func (e *ecsTaskStopAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stop", ecsTaskTargetId),
 		Label:       "Stop task",
-		Description: "Stop an ECS task",
+		Description: "Stop an ECS task.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("AWS"),
 		Category:    new("ECS"),

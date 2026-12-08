@@ -49,7 +49,7 @@ func (f FisExperimentAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          FisActionId,
 		Label:       "AWS FIS experiment",
-		Description: "Start an AWS FIS experiment",
+		Description: "Start an AWS FIS experiment.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(fisIcon),
 		Technology:  new("AWS"),

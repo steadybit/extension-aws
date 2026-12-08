@@ -20,7 +20,7 @@ func getDenylistDescription() action_kit_api.ActionDescription {
 		Id:              fmt.Sprintf("%s.denylist", lambdaTargetID),
 		Version:         extbuild.GetSemverVersionStringOrUnknown(),
 		Label:           "Block TCP connections",
-		Description:     "Blocks TCP connection made to listed host(s)",
+		Description:     "Blocks TCP connection made to listed host(s).",
 		Icon:            new(lambdaTargetIcon),
 		TargetSelection: &lambdaTargetSelection,
 		Technology:      new("AWS"),

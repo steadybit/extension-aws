@@ -49,7 +49,7 @@ func (f EcsServiceEventLogAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ecsServiceEventLogActionId,
 		Label:       "Service event log",
-		Description: "Collect service events from ECS",
+		Description: "Collect service events from ECS.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ecsServiceIcon),
 		Technology:  new("AWS"),

@@ -49,7 +49,7 @@ func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ec2InstanceStateActionId,
 		Label:       "Change instance state",
-		Description: "Reboot, terminate, stop or hibernate EC2 instances",
+		Description: "Reboot, terminate, stop or hibernate EC2 instances.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ec2Icon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -75,7 +75,7 @@ func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:        "action",
 				Label:       "Action",
-				Description: new("The kind of state change operation to execute for the EC2 instances"),
+				Description: new("The kind of state change operation to execute for the EC2 instances."),
 				Required:    new(true),
 				Type:        action_kit_api.ActionParameterTypeString,
 				Options: new([]action_kit_api.ParameterOption{

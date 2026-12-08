@@ -50,7 +50,7 @@ func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.scale", ecsServiceTargetId),
 		Label:       "Scale service",
-		Description: "Up-/ or downscale an ECS service",
+		Description: "Up-/ or downscale an ECS service.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("AWS"),
 		Category:    new("ECS"),

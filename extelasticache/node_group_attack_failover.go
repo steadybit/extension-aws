@@ -33,7 +33,7 @@ func (f elasticacheNodeGroupFailoverAttack) Describe() action_kit_api.ActionDesc
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.failover", elasticacheNodeGroupTargetId),
 		Label:       "Trigger failover",
-		Description: "Triggers nodegroup failover by promoting a replica node to primary",
+		Description: "Triggers nodegroup failover by promoting a replica node to primary.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(elasticacheIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
