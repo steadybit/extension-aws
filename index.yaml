@@ -8,6 +8,32 @@ entries:
         - name: Steadybit reliability hub
           url: https://hub.steadybit.com
     apiVersion: v2
+    appVersion: v2.5.2
+    created: "2026-12-08T10:58:29.775168768Z"
+    dependencies:
+    - name: extensionlib
+      repository: https://steadybit.github.io/helm-charts
+      version: ^1.6.0
+    description: Steadybit AWS extension Helm chart for Kubernetes.
+    digest: ea691fe421cf3466153ea1ab53b133dfcc5d05a21d645907c590b7816131b812
+    home: https://www.steadybit.com/
+    icon: https://steadybit-website-assets.s3.amazonaws.com/logo-symbol-transparent.png
+    maintainers:
+    - email: daniel.reuter@steadybit.com
+      name: reuda
+    name: steadybit-extension-aws
+    sources:
+    - https://github.com/steadybit/extension-aws
+    urls:
+    - https://github.com/steadybit/extension-aws/releases/download/steadybit-extension-aws-2.3.3/steadybit-extension-aws-2.3.3.tgz
+    version: 2.3.3
+  - annotations:
+      artifacthub.io/links: |-
+        - name: Steadybit website
+          url: https://www.steadybit.com
+        - name: Steadybit reliability hub
+          url: https://hub.steadybit.com
+    apiVersion: v2
     appVersion: v2.5.1
     created: "2026-11-30T10:06:22.803519858Z"
     dependencies:
@@ -3301,4 +3327,4 @@ entries:
     urls:
     - https://github.com/steadybit/extension-aws/releases/download/steadybit-extension-aws-1.9.5/steadybit-extension-aws-1.9.5.tgz
     version: 1.9.5
-generated: "2026-11-30T10:06:22.803892784Z"
+generated: "2026-12-08T10:58:29.775377234Z"
