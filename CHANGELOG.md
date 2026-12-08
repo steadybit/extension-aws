@@ -1,7 +1,20 @@
 # Changelog
 
-## Unreleased
+## v2.5.2
 
+- chore(deps): bump extension-kit to v1.13.1 and discovery-kit SDK to v1.5.1
+- chore(deps): bump the aws-sdk group with 25 updates
+- chore(deps): update action_kit_sdk to v1.4.3 and discovery_kit_sdk to v1.5.2
+- chore(deps): update discovery_kit_sdk to v1.5.3
+- chore(deps): update discovery_kit_sdk to v1.6.0
+- chore: fail the EC2 state attack for an unknown action
+- chore: fill in account and region in FIS error titles
+- chore: lowercase the discovery error strings
+- chore: name the alb discovery in its error
+- chore: report a discovery error when every AWS account fails
+- chore: report a failed blackhole rollback after a failed start
+- chore: spell AWS service names in the discovery permission hints
+- chore: stop passing the unused token to ghcr-cleanup (#1074)
 - fix: a failed rollback of the blackhole attack and an unknown EC2 state action are reported as errors; FIS experiment titles show account and region; discovery reports an error when every account fails
 
 ## v2.5.1
