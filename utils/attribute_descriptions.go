@@ -50,8 +50,8 @@ func (c *commonAttributes) DescribeAttributes() []discovery_kit_api.AttributeDes
 		}, {
 			Attribute: "aws.role",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Role",
-				Other: "AWS Roles",
+				One:   "AWS role",
+				Other: "AWS roles",
 			},
 		},
 	}

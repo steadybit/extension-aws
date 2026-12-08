@@ -50,13 +50,13 @@ func (e *azBlackholeAction) Describe() action_kit_api.ActionDescription {
 			TargetType: azTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "zone",
+					Label:       "Zone",
 					Description: new("Find zone by name"),
 					Query:       "aws.zone=\"\"",
 				},
 				{
-					Label:       "zone-id",
-					Description: new("Find zone by zone id"),
+					Label:       "Zone ID",
+					Description: new("Find zone by zone ID"),
 					Query:       "aws.zone.id=\"\"",
 				},
 			})}),

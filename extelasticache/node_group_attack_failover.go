@@ -32,7 +32,7 @@ func (f elasticacheNodeGroupFailoverAttack) NewEmptyState() ElasticacheClusterAt
 func (f elasticacheNodeGroupFailoverAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.failover", elasticacheNodeGroupTargetId),
-		Label:       "Trigger Failover",
+		Label:       "Trigger failover",
 		Description: "Triggers nodegroup failover by promoting a replica node to primary",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(elasticacheIcon),
@@ -40,8 +40,8 @@ func (f elasticacheNodeGroupFailoverAttack) Describe() action_kit_api.ActionDesc
 			TargetType: elasticacheNodeGroupTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "elasticache nodegroup id",
-					Description: new("Find node groups by replication group id and node group id"),
+					Label:       "ElastiCache nodegroup ID",
+					Description: new("Find node groups by replication group ID and node group ID"),
 					Query:       "aws.elasticache.replication-group.id=\"\" and aws.elasticache.replication-group.node-group.id=\"\"",
 				},
 			}),

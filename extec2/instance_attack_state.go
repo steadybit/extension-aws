@@ -48,7 +48,7 @@ func (e *ec2InstanceStateAction) NewEmptyState() InstanceStateChangeState {
 func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ec2InstanceStateActionId,
-		Label:       "Change Instance State",
+		Label:       "Change instance state",
 		Description: "Reboot, terminate, stop or hibernate EC2 instances",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ec2Icon),
@@ -56,12 +56,12 @@ func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 			TargetType: ec2TargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "instance-id",
+					Label:       "Instance ID",
 					Description: new("Find ec2-instance by instance-id"),
 					Query:       "aws-ec2.instance.id=\"\"",
 				},
 				{
-					Label:       "instance-name",
+					Label:       "Instance name",
 					Description: new("Find ec2-instance by instance-name"),
 					Query:       "aws-ec2.instance.name=\"\"",
 				},

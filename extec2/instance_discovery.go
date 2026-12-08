@@ -293,14 +293,14 @@ func (e *ec2Discovery) DescribeAttributes() []discovery_kit_api.AttributeDescrip
 		{
 			Attribute: "aws-ec2.hostname.internal",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "internal hostname",
-				Other: "internal hostnames",
+				One:   "Internal hostname",
+				Other: "Internal hostnames",
 			},
 		}, {
 			Attribute: "aws-ec2.hostname.public",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "public hostname",
-				Other: "public hostnames",
+				One:   "Public hostname",
+				Other: "Public hostnames",
 			},
 		}, {
 			Attribute: "aws-ec2.instance.id",
@@ -311,14 +311,14 @@ func (e *ec2Discovery) DescribeAttributes() []discovery_kit_api.AttributeDescrip
 		}, {
 			Attribute: "aws-ec2.instance.name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Instance Name",
-				Other: "Instance Names",
+				One:   "Instance name",
+				Other: "Instance names",
 			},
 		}, {
 			Attribute: "aws-ec2.state",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Instance State",
-				Other: "Instance States",
+				One:   "Instance state",
+				Other: "Instance states",
 			},
 		},
 	}

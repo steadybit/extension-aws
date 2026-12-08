@@ -37,7 +37,7 @@ func (e *subnetBlackholeAction) NewEmptyState() BlackholeState {
 func (e *subnetBlackholeAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          subnetBlackholeActionId,
-		Label:       "Blackhole Subnet",
+		Label:       "Blackhole subnet",
 		Description: "Block traffic for a given subnet.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(subnetIcon),
@@ -45,17 +45,17 @@ func (e *subnetBlackholeAction) Describe() action_kit_api.ActionDescription {
 			TargetType: subnetTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "vpc",
-					Description: new("Find subnets by vpc"),
+					Label:       "VPC",
+					Description: new("Find subnets by VPC"),
 					Query:       "aws.vpc.name=\"\"",
 				},
 				{
-					Label:       "zone",
+					Label:       "Zone",
 					Description: new("Find subnets by zone"),
 					Query:       "aws.zone=\"\"",
 				},
 				{
-					Label:       "subnet",
+					Label:       "Subnet",
 					Description: new("Find subnets by name"),
 					Query:       "aws.ec2.subnet.name=\"\"",
 				},

@@ -19,7 +19,7 @@ func getDiskspaceDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:              fmt.Sprintf("%s.diskspace", lambdaTargetID),
 		Version:         extbuild.GetSemverVersionStringOrUnknown(),
-		Label:           "Fill Diskspace",
+		Label:           "Fill diskspace",
 		Description:     "Fills tmp diskspace of the function.",
 		Icon:            new(lambdaTargetIcon),
 		TargetSelection: &lambdaTargetSelection,

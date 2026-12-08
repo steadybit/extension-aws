@@ -26,7 +26,7 @@ func NewEcsTaskNetworkBlockholePortAction() action_kit_sdk.Action[TaskSsmActionS
 func getEcsTaskNetworkBlackholePortDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_blackhole_port", ecsTaskTargetId),
-		Label:       "Block Traffic",
+		Label:       "Block traffic",
 		Description: "Drop inbound or outbound traffic for the specified protocol and port.",
 		Parameters: []action_kit_api.ActionParameter{
 			{
@@ -68,7 +68,7 @@ func getEcsTaskNetworkBlackholePortDescription() action_kit_api.ActionDescriptio
 			},
 			{
 				Name:         "trafficType",
-				Label:        "Traffic Type",
+				Label:        "Traffic type",
 				Description:  new("The affected traffic type."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				Required:     new(true),

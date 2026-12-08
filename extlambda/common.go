@@ -14,7 +14,7 @@ var (
 		TargetType: lambdaTargetID,
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label: "function name",
+				Label: "Function name",
 				Query: "aws.lambda.function-name=\"\"",
 			},
 		}),

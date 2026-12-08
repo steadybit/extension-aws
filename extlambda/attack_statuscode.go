@@ -19,7 +19,7 @@ func getInjectStatusCodeDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:              fmt.Sprintf("%s.statusCode", lambdaTargetID),
 		Version:         extbuild.GetSemverVersionStringOrUnknown(),
-		Label:           "Inject Status Code",
+		Label:           "Inject status code",
 		Description:     "Returns a fixed status code.",
 		Icon:            new(lambdaTargetIcon),
 		TargetSelection: &lambdaTargetSelection,
@@ -49,7 +49,7 @@ func getInjectStatusCodeDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "statuscode",
-				Label:        "Status Code",
+				Label:        "Status code",
 				Description:  new("The status code to return."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("500"),

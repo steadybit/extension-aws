@@ -95,8 +95,8 @@ func newEcsTaskSsmAction(makeDescription func() action_kit_api.ActionDescription
 		TargetType: ecsTaskTargetId,
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "cluster and service",
-				Description: new("Find ecs task by cluster and service name"),
+				Label:       "Cluster and service",
+				Description: new("Find ECS task by cluster and service name"),
 				Query:       "aws-ecs.cluster.name=\"\" and aws-ecs.service.name=\"\" and aws-ecs.task.amazon-ssm-agent=\"true\"",
 			},
 		}),

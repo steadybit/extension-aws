@@ -78,8 +78,8 @@ func (f *fisTemplateDiscovery) DescribeAttributes() []discovery_kit_api.Attribut
 		{
 			Attribute: "aws.fis.experiment.template.name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "template name",
-				Other: "template names",
+				One:   "Template name",
+				Other: "Template names",
 			},
 		}, {
 			Attribute: "aws.fis.experiment.template.description",

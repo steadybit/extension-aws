@@ -114,8 +114,8 @@ func (r *mskClusterDiscovery) DescribeAttributes() []discovery_kit_api.Attribute
 		}, {
 			Attribute: "aws.msk.broker.id",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS MSK broker id",
-				Other: "AWS MSK broker ids",
+				One:   "AWS MSK broker ID",
+				Other: "AWS MSK broker IDs",
 			},
 		},
 		{

@@ -48,7 +48,7 @@ func (f FisExperimentAction) NewEmptyState() FisExperimentState {
 func (f FisExperimentAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          FisActionId,
-		Label:       "AWS FIS Experiment",
+		Label:       "AWS FIS experiment",
 		Description: "Start an AWS FIS experiment",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(fisIcon),
@@ -59,12 +59,12 @@ func (f FisExperimentAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionExactlyOne),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "template-id",
+					Label:       "Template ID",
 					Description: new("Find fis-template by template-id"),
 					Query:       "aws.fis.experiment.template.id=\"\"",
 				},
 				{
-					Label:       "template-name",
+					Label:       "Template name",
 					Description: new("Find fis-template by template-name"),
 					Query:       "aws.fis.experiment.template.name=\"\"",
 				},

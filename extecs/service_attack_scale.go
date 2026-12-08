@@ -49,7 +49,7 @@ func (e *ecsServiceScaleAction) NewEmptyState() ServiceScaleState {
 func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.scale", ecsServiceTargetId),
-		Label:       "Scale Service",
+		Label:       "Scale service",
 		Description: "Up-/ or downscale an ECS service",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("AWS"),
@@ -60,8 +60,8 @@ func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 			TargetType: ecsServiceTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "cluster and service",
-					Description: new("Find ecs service by cluster and service name"),
+					Label:       "Cluster and service",
+					Description: new("Find ECS service by cluster and service name"),
 					Query:       "aws-ecs.cluster.name=\"\" and aws-ecs.service.name=\"\"",
 				},
 			}),
@@ -78,7 +78,7 @@ func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "desiredCount",
-				Label:        "Desired Count",
+				Label:        "Desired count",
 				Description:  new("The new desired count."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("1"),

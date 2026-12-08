@@ -70,10 +70,10 @@ func (e *albStaticResponseAction) NewEmptyState() AlbStaticResponseState {
 func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.static_response", albTargetId),
-		Label:       "Return Static Response",
-		Description: "Define a static Response for a given Listener of an Application Load Balancer.",
+		Label:       "Return static response",
+		Description: "Define a static response for a given listener of an Application Load Balancer.",
 		Technology:  new("AWS"),
-		Category:    new("Load Balancer"),
+		Category:    new("Load balancer"),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(albIcon),
 		Kind:        action_kit_api.Attack,
@@ -81,7 +81,7 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			TargetType: albTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "name",
+					Label:       "Name",
 					Description: new("Find load balancer by name"),
 					Query:       "aws-elb.alb.name=\"\"",
 				},
@@ -99,7 +99,7 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "listenerPort",
-				Label:       "Listener Port",
+				Label:       "Listener port",
 				Description: new("The port of the listener."),
 				Type:        action_kit_api.ActionParameterTypeString,
 				Options: new([]action_kit_api.ParameterOption{
@@ -121,7 +121,7 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "responseStatusCode",
-				Label:        "Status Code",
+				Label:        "Status code",
 				Description:  new("The status code which should get returned."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				MinValue:     new(100),
@@ -131,7 +131,7 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "responseContentType",
-				Label:       "Content Type",
+				Label:       "Content type",
 				Description: new("The content type of the response."),
 				Type:        action_kit_api.ActionParameterTypeString,
 				Required:    new(false),
@@ -163,21 +163,21 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "conditionHostHeader",
-				Label:       "Host Header",
+				Label:       "Host header",
 				Description: new("The host names. The maximum size of each name is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of the strings matches the host name. Max 5 values allowed."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Required:    new(false),
 			},
 			{
 				Name:        "conditionPathPattern",
-				Label:       "Path Pattern",
+				Label:       "Path pattern",
 				Description: new("The path patterns to compare against the request URL. The maximum size of each string is 128 characters. The comparison is case sensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of them matches the request URL. The path pattern is compared only to the path of the URL, not to its query string. Max 5 values allowed."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Required:    new(false),
 			},
 			{
 				Name:        "conditionHttpMethod",
-				Label:       "Http Method",
+				Label:       "HTTP method",
 				Description: new("The name of the request method. The maximum size is 40 characters. The allowed characters are A-Z, hyphen (-), and underscore (_). The comparison is case sensitive. Wildcards are not supported; therefore, the method name must be an exact match. If you specify multiple strings, the condition is satisfied if one of the strings matches the HTTP request method. We recommend that you route GET and HEAD requests in the same way, because the response to a HEAD request may be cached. Max 5 values allowed."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Required:    new(false),
@@ -191,14 +191,14 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "conditionQueryString",
-				Label:       "Query String",
-				Description: new("The key/value pairs or values to find in the query string. The maximum size of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, you must escape these characters in Values using a '\\' character. If you specify multiple key/value pairs or values, the condition is satisfied if one of them is found in the query string. Max 5 values allowed."),
+				Label:       "Query string",
+				Description: new("The key/value pairs or values to find in the query string. The maximum size of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, you must escape these characters in values using a '\\' character. If you specify multiple key/value pairs or values, the condition is satisfied if one of them is found in the query string. Max 5 values allowed."),
 				Type:        action_kit_api.ActionParameterTypeKeyValue,
 				Required:    new(false),
 			},
 			{
 				Name:        "conditionHttpHeader",
-				Label:       "HTTP Header",
+				Label:       "HTTP header",
 				Description: new("The name of the HTTP header field with a maximum size of 40 characters. And a value to compare against the value of the HTTP header. The maximum size of each string is 128 characters. The comparison strings are case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Currently only a single header name with a single value is allowed."),
 				Type:        action_kit_api.ActionParameterTypeKeyValue,
 				Required:    new(false),

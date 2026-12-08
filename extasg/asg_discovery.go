@@ -109,7 +109,7 @@ func (d *asgDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescrip
 			Label:     discovery_kit_api.PluralLabel{One: "AWS Auto Scaling group mixed-instances policy", Other: "AWS Auto Scaling group mixed-instances policies"},
 		}, {
 			Attribute: "aws.asg.launch-template.id",
-			Label:     discovery_kit_api.PluralLabel{One: "AWS Auto Scaling group launch template id", Other: "AWS Auto Scaling group launch template ids"},
+			Label:     discovery_kit_api.PluralLabel{One: "AWS Auto Scaling group launch template ID", Other: "AWS Auto Scaling group launch template IDs"},
 		}, {
 			Attribute: "aws.asg.launch-template.version",
 			Label:     discovery_kit_api.PluralLabel{One: "AWS Auto Scaling group launch template version", Other: "AWS Auto Scaling group launch template versions"},

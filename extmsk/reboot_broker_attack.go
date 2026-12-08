@@ -32,7 +32,7 @@ func (f mskRebootBrokerAttack) NewEmptyState() KafkaAttackState {
 func (f mskRebootBrokerAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.reboot-broker", mskBrokerTargetId),
-		Label:       "Trigger Broker Reboot",
+		Label:       "Trigger broker reboot",
 		Description: "Triggers broker reboot",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(mskIcon),
@@ -40,8 +40,8 @@ func (f mskRebootBrokerAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: mskBrokerTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "msk cluster id and broker id",
-					Description: new("Find broker by id and cluster id"),
+					Label:       "MSK cluster ID and broker ID",
+					Description: new("Find broker by ID and cluster ID"),
 					Query:       "aws.msk.cluster.id=\"\" and aws.msk.cluster.broker.id=\"\"",
 				},
 			}),

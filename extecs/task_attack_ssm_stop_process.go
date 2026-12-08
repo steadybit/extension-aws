@@ -23,7 +23,7 @@ func NewEcsTaskStopProcessAction() action_kit_sdk.Action[TaskSsmActionState] {
 func getEcsTaskStopProcessDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stop-process", ecsTaskTargetId),
-		Label:       "Stop Process",
+		Label:       "Stop process",
 		Description: "Stop a particular process by name in an instance. ",
 		Parameters: []action_kit_api.ActionParameter{
 			{
