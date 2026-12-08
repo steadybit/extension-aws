@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: a failed rollback of the blackhole attack and an unknown EC2 state action are reported as errors; FIS experiment titles show account and region; discovery reports an error when every account fails
+
 ## v2.5.1
 
 - chore(deps): bump github.com/KimMachineGun/automemlimit
