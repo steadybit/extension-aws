@@ -52,7 +52,7 @@ func (d *nlbDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       nlbTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "Network Load Balancer", Other: "Network Load Balancers"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(nlbIcon),
 		Table: discovery_kit_api.Table{

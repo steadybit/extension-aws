@@ -49,7 +49,7 @@ func (e *subnetDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       subnetTargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "Subnet", Other: "Subnets"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(subnetIcon),
 

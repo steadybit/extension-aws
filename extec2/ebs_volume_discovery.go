@@ -51,7 +51,7 @@ func (d *ebsVolumeDiscovery) DescribeTarget() discovery_kit_api.TargetDescriptio
 	return discovery_kit_api.TargetDescription{
 		Id:       ebsTargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "EBS volume", Other: "EBS volumes"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(ebsIcon),
 		Table: discovery_kit_api.Table{

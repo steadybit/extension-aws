@@ -61,7 +61,7 @@ func (*lambdaDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 		Label: discovery_kit_api.PluralLabel{One: "AWS Lambda", Other: "AWS Lambdas"},
 
 		// Category for the targets to appear in
-		Category: new("cloud"),
+		Category: new("Cloud"),
 
 		// Specify attributes shown in table columns and to be used for sorting
 		Table: discovery_kit_api.Table{

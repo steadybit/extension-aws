@@ -52,7 +52,7 @@ func (d *natGatewayDiscovery) DescribeTarget() discovery_kit_api.TargetDescripti
 	return discovery_kit_api.TargetDescription{
 		Id:       natGatewayTargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "NAT gateway", Other: "NAT gateways"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(natGatewayIcon),
 		Table: discovery_kit_api.Table{

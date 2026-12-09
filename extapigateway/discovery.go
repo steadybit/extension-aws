@@ -60,7 +60,7 @@ func (d *apigatewayDiscovery) DescribeTarget() discovery_kit_api.TargetDescripti
 	return discovery_kit_api.TargetDescription{
 		Id:       apigatewayTargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "API Gateway", Other: "API Gateways"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(apiGatewayIcon),
 		Table: discovery_kit_api.Table{

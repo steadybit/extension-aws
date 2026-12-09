@@ -57,7 +57,7 @@ func (e *ecsTaskDiscovery) DescribeTarget() discovery_kit_api.TargetDescription 
 	return discovery_kit_api.TargetDescription{
 		Id:       ecsTaskTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "ECS task", Other: "ECS tasks"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(ecsTaskIcon),
 

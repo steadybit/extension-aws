@@ -53,7 +53,7 @@ func (d *eksNodegroupDiscovery) DescribeTarget() discovery_kit_api.TargetDescrip
 	return discovery_kit_api.TargetDescription{
 		Id:       nodegroupTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "EKS node group", Other: "EKS node groups"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(eksNodegroupIcon),
 		Table: discovery_kit_api.Table{

@@ -52,7 +52,7 @@ func (e *ec2Discovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       ec2TargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "EC2 instance", Other: "EC2 instances"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(ec2Icon),
 

@@ -51,7 +51,7 @@ func (d *asgDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       asgTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "Auto Scaling group", Other: "Auto Scaling groups"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(asgIcon),
 		Table: discovery_kit_api.Table{

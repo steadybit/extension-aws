@@ -50,7 +50,7 @@ func (r *rdsClusterDiscovery) DescribeTarget() discovery_kit_api.TargetDescripti
 	return discovery_kit_api.TargetDescription{
 		Id:       rdsClusterTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "RDS cluster", Other: "RDS clusters"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(rdsIcon),
 		Table: discovery_kit_api.Table{
