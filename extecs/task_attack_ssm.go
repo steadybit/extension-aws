@@ -220,7 +220,7 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		if isErrInvocationDoesNotExist(err) {
 			return nil, nil
 		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
 		}
 	}
 

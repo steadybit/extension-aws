@@ -117,7 +117,7 @@ func (a *apigatewayThrottleAttack) Prepare(ctx context.Context, state *ApiGatewa
 	}
 	state.ProtocolType = protocols[0]
 	if state.ProtocolType != protocolREST && state.ProtocolType != protocolHTTP {
-		return nil, extension_kit.ToError(fmt.Sprintf("Throttle attack does not support protocol-type %q. Supported: REST, HTTP", state.ProtocolType), nil)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("Throttle attack does not support protocol type %q", state.ProtocolType), Detail: new("Supported protocol types: REST, HTTP.")}
 	}
 
 	rateLimit := extutil.ToInt(request.Config["rateLimit"])

@@ -107,7 +107,7 @@ func (a *lambdaAction) Start(ctx context.Context, state *LambdaActionState) (*ac
 	if err != nil {
 		var pae *types.ParameterAlreadyExists
 		if errors.As(err, &pae) {
-			return nil, extension_kit.ToError("Failed to put SSM parameter. This might be caused by trying to run multiple parallel failure injections on the same lambda function, which is not supported", err)
+			return nil, extension_kit.ExtensionError{Title: "Failed to put SSM parameter", Detail: new(fmt.Sprintf("This might be caused by running multiple failure injections on the same Lambda function in parallel, which is not supported: %s", err.Error()))}
 		}
 		return nil, extension_kit.ToError("Failed to put SSM parameter", err)
 	}

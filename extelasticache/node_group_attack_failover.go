@@ -40,7 +40,7 @@ func (f elasticacheNodeGroupFailoverAttack) Describe() action_kit_api.ActionDesc
 			TargetType: elasticacheNodeGroupTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "ElastiCache nodegroup ID",
+					Label:       "ElastiCache node group ID",
 					Description: new("Find node groups by replication group ID and node group ID"),
 					Query:       "aws.elasticache.replication-group.id=\"\" and aws.elasticache.replication-group.node-group.id=\"\"",
 				},
