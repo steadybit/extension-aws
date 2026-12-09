@@ -67,7 +67,7 @@ func (a *lambdaAction) NewEmptyState() LambdaActionState {
 func (a *lambdaAction) Prepare(_ context.Context, state *LambdaActionState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	failureInjectionParam := request.Target.Attributes["aws.lambda.failure-injection-param"]
 	if len(failureInjectionParam) == 0 {
-		return nil, extension_kit.ToError("Target is missing the 'aws.lambda.failure-injection-param' attribute. Did you wrap the lambda with https://github.com/steadybit/failure-lambda ?", nil)
+		return nil, extension_kit.ExtensionError{Title: "Target is missing the 'aws.lambda.failure-injection-param' attribute", Detail: new("Did you wrap the Lambda function with https://github.com/steadybit/failure-lambda?")}
 	}
 
 	config, err := a.configProvider(request)
@@ -88,7 +88,7 @@ func (a *lambdaAction) Prepare(_ context.Context, state *LambdaActionState, requ
 func (a *lambdaAction) Start(ctx context.Context, state *LambdaActionState) (*action_kit_api.StartResult, error) {
 	value, err := json.Marshal(state.Config)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to convert ssm parameter", err)
+		return nil, extension_kit.ToError("Failed to convert SSM parameter", err)
 	}
 
 	client, err := a.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
@@ -107,9 +107,9 @@ func (a *lambdaAction) Start(ctx context.Context, state *LambdaActionState) (*ac
 	if err != nil {
 		var pae *types.ParameterAlreadyExists
 		if errors.As(err, &pae) {
-			return nil, extension_kit.ToError("Failed to put ssm parameter. This might be caused by trying to run multiple parallel failure injections on the same lambda function, which is not supported.", err)
+			return nil, extension_kit.ExtensionError{Title: "Failed to put SSM parameter", Detail: new(fmt.Sprintf("This might be caused by running multiple failure injections on the same Lambda function in parallel, which is not supported: %s", err.Error()))}
 		}
-		return nil, extension_kit.ToError("Failed to put ssm parameter", err)
+		return nil, extension_kit.ToError("Failed to put SSM parameter", err)
 	}
 
 	_, _ = client.AddTagsToResource(ctx, &ssm.AddTagsToResourceInput{
@@ -123,7 +123,7 @@ func (a *lambdaAction) Start(ctx context.Context, state *LambdaActionState) (*ac
 func (a *lambdaAction) Stop(ctx context.Context, state *LambdaActionState) (*action_kit_api.StopResult, error) {
 	client, err := a.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to create ssm client", err)
+		return nil, extension_kit.ToError("Failed to create SSM client", err)
 	}
 
 	_, err = client.DeleteParameter(ctx, &ssm.DeleteParameterInput{
@@ -132,7 +132,7 @@ func (a *lambdaAction) Stop(ctx context.Context, state *LambdaActionState) (*act
 	if err != nil {
 		var notFound *types.ParameterNotFound
 		if !errors.As(err, &notFound) {
-			return nil, extension_kit.ToError("Failed to delete ssm parameter", err)
+			return nil, extension_kit.ToError("Failed to delete SSM parameter", err)
 		}
 	}
 

@@ -19,7 +19,7 @@ func getInjectLatencyDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:              fmt.Sprintf("%s.latency", lambdaTargetID),
 		Version:         extbuild.GetSemverVersionStringOrUnknown(),
-		Label:           "Inject Latency",
+		Label:           "Inject latency",
 		Description:     "Injects latency into the function.",
 		Icon:            new(lambdaTargetIcon),
 		TargetSelection: &lambdaTargetSelection,
@@ -49,7 +49,7 @@ func getInjectLatencyDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "minLatency",
-				Label:        "Minimum Latency",
+				Label:        "Minimum latency",
 				Description:  new("Minimum latency to inject."),
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("500ms"),
@@ -58,7 +58,7 @@ func getInjectLatencyDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "maxLatency",
-				Label:        "Maximum Latency",
+				Label:        "Maximum latency",
 				Description:  new("Maximum latency to inject."),
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("500ms"),

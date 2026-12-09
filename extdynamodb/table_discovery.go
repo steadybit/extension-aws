@@ -54,7 +54,7 @@ func (d *tableDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       tableTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "DynamoDB table", Other: "DynamoDB tables"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(dynamodbIcon),
 		Table: discovery_kit_api.Table{

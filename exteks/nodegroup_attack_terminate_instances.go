@@ -58,7 +58,7 @@ func (a *eksNodegroupTerminateInstancesAttack) NewEmptyState() EksNodegroupTermi
 func (a *eksNodegroupTerminateInstancesAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:    fmt.Sprintf("%s.terminate-instances", nodegroupTargetId),
-		Label: "Trigger EKS Nodegroup Terminate Instance",
+		Label: "Trigger EKS nodegroup terminate instance",
 		Description: "Terminates a percentage of EC2 instances backing an EKS managed node group. The underlying Auto Scaling group automatically replaces the terminated instances within minutes. " +
 			"Validates pod rescheduling, PDB enforcement, cluster-autoscaler scale-up timing, and stateful workload AZ failover. " +
 			"This is an instantaneous attack — there is no automatic rollback; AWS handles instance replacement.",
@@ -68,7 +68,7 @@ func (a *eksNodegroupTerminateInstancesAttack) Describe() action_kit_api.ActionD
 			TargetType: nodegroupTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "by cluster name and node group name",
+					Label:       "By cluster name and node group name",
 					Description: new("Find node group by cluster name and node group name"),
 					Query:       "aws.eks.cluster.name=\"\" and aws.eks.nodegroup.name=\"\"",
 				},
@@ -103,7 +103,7 @@ func (a *eksNodegroupTerminateInstancesAttack) Prepare(ctx context.Context, stat
 
 	pct := extutil.ToInt(request.Config["percentage"])
 	if pct < 1 || pct > 100 {
-		return nil, extension_kit.ToError("percentage must be between 1 and 100.", nil)
+		return nil, extension_kit.ToError("percentage must be between 1 and 100", nil)
 	}
 	state.Percentage = pct
 
@@ -186,7 +186,7 @@ func (a *eksNodegroupTerminateInstancesAttack) Prepare(ctx context.Context, stat
 
 func (a *eksNodegroupTerminateInstancesAttack) Start(ctx context.Context, state *EksNodegroupTerminateInstancesAttackState) (*action_kit_api.StartResult, error) {
 	if len(state.InstanceIds) == 0 {
-		return nil, extension_kit.ToError("No instances selected for termination.", nil)
+		return nil, extension_kit.ToError("No instances selected for termination", nil)
 	}
 	ec2Client, err := a.ec2ClientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {

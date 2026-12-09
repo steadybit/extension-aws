@@ -38,7 +38,7 @@ func (a *ruleDisableAttack) NewEmptyState() EventBridgeRuleAttackState {
 func (a *ruleDisableAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.disable", ruleTargetType),
-		Label:       "Disable EventBridge Rule",
+		Label:       "Disable EventBridge rule",
 		Description: "Disables an EventBridge rule for the duration of the experiment. The rule is re-enabled on stop. Lets you simulate dropped events without deleting any configuration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(eventBridgeIcon),
@@ -46,7 +46,7 @@ func (a *ruleDisableAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: ruleTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "by rule name and event bus",
+					Label:       "By rule name and event bus",
 					Description: new("Find rule by event bus name and rule name"),
 					Query:       "aws.eventbridge.rule.bus.name=\"\" and aws.eventbridge.rule.name=\"\"",
 				},

@@ -37,12 +37,12 @@ func getEcsTaskFillDiskParameters(request action_kit_api.PrepareActionRequestBod
 func getEcsTaskFillDiskDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.fill_disk", ecsTaskTargetId),
-		Label:       "Fill Disk",
+		Label:       "Fill disk",
 		Description: "Fill ephemeral storage for the given duration.",
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Name:         "percent",
-				Label:        "Fill Percentage",
+				Label:        "Fill percentage",
 				Description:  new("How many the percent of the allocated disk space dependent on the total available size shall be filled?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("100"),

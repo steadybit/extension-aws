@@ -58,7 +58,7 @@ func (e *albDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       albTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "Application Load Balancer", Other: "Application Load Balancers"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(albIcon),
 
@@ -132,7 +132,7 @@ func GetAlbs(ctx context.Context, albDiscoveryApi AlbDiscoveryApi, ec2Util albDi
 	for paginator.HasMorePages() {
 		output, err := paginator.NextPage(ctx)
 		if err != nil {
-			return nil, extension_kit.ToError("Failed to fetch load balancers.", err)
+			return nil, extension_kit.ToError("Failed to fetch load balancers", err)
 		}
 
 		lbPages := utils.SplitIntoPages(output.LoadBalancers, describeTagsMaxPagesize)
@@ -145,7 +145,7 @@ func GetAlbs(ctx context.Context, albDiscoveryApi AlbDiscoveryApi, ec2Util albDi
 				ResourceArns: lbArns,
 			})
 			if err != nil {
-				return nil, extension_kit.ToError("Failed to fetch tags.", err)
+				return nil, extension_kit.ToError("Failed to fetch tags", err)
 			}
 
 			for _, loadBalancer := range lbPage {
@@ -164,7 +164,7 @@ func GetAlbs(ctx context.Context, albDiscoveryApi AlbDiscoveryApi, ec2Util albDi
 					LoadBalancerArn: loadBalancer.LoadBalancerArn,
 				})
 				if err != nil {
-					return nil, extension_kit.ToError("Failed to fetch load balancer listeners.", err)
+					return nil, extension_kit.ToError("Failed to fetch load balancer listeners", err)
 				}
 
 				if matchesTagFilter(tags, account.TagFilters) {

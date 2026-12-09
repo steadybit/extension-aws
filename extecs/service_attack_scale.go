@@ -49,8 +49,8 @@ func (e *ecsServiceScaleAction) NewEmptyState() ServiceScaleState {
 func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.scale", ecsServiceTargetId),
-		Label:       "Scale Service",
-		Description: "Up-/ or downscale an ECS service",
+		Label:       "Scale service",
+		Description: "Up-/ or downscale an ECS service.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("AWS"),
 		Category:    new("ECS"),
@@ -60,8 +60,8 @@ func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 			TargetType: ecsServiceTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "cluster and service",
-					Description: new("Find ecs service by cluster and service name"),
+					Label:       "Cluster and service",
+					Description: new("Find ECS service by cluster and service name"),
 					Query:       "aws-ecs.cluster.name=\"\" and aws-ecs.service.name=\"\"",
 				},
 			}),
@@ -78,7 +78,7 @@ func (e *ecsServiceScaleAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "desiredCount",
-				Label:        "Desired Count",
+				Label:        "Desired count",
 				Description:  new("The new desired count."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("1"),
@@ -106,7 +106,7 @@ func (e *ecsServiceScaleAction) Prepare(ctx context.Context, state *ServiceScale
 		Cluster:  &state.ClusterArn,
 	})
 	if err != nil || len(serviceFetchResult.Services) != 1 {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to fetch ecs service '%s'", state.ServiceName), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to fetch ECS service '%s'", state.ServiceName), err)
 	}
 	state.InitialDesiredCount = serviceFetchResult.Services[0].DesiredCount
 	return nil, nil
@@ -124,7 +124,7 @@ func (e *ecsServiceScaleAction) Start(ctx context.Context, state *ServiceScaleSt
 		DesiredCount: &state.DesiredCount,
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to scale ecs service '%s'.", state.ServiceName), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to scale ECS service '%s'", state.ServiceName), err)
 	}
 
 	return nil, nil
@@ -141,7 +141,7 @@ func (e *ecsServiceScaleAction) Stop(ctx context.Context, state *ServiceScaleSta
 		DesiredCount: &state.InitialDesiredCount,
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to scale ecs service '%s'.", state.ServiceName), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to scale ECS service '%s'", state.ServiceName), err)
 	}
 	return nil, nil
 }

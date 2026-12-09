@@ -47,8 +47,8 @@ func (e *ecsTaskStopAction) NewEmptyState() TaskStopState {
 func (e *ecsTaskStopAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stop", ecsTaskTargetId),
-		Label:       "Stop Task",
-		Description: "Stop an ECS task",
+		Label:       "Stop task",
+		Description: "Stop an ECS task.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("AWS"),
 		Category:    new("ECS"),
@@ -57,8 +57,8 @@ func (e *ecsTaskStopAction) Describe() action_kit_api.ActionDescription {
 			TargetType: ecsTaskTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "cluster and service",
-					Description: new("Find ecs task by cluster and service name"),
+					Label:       "Cluster and service",
+					Description: new("Find ECS task by cluster and service name"),
 					Query:       "aws-ecs.cluster.name=\"\" and aws-ecs.service.name=\"\"",
 				},
 			}),
@@ -89,7 +89,7 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 		Tasks:   []string{state.TaskArn},
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ecs task '%s'.", state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ECS task '%s'", state.TaskArn), err)
 	}
 
 	if len(describeTaskResult.Tasks) == 1 && aws.ToString(describeTaskResult.Tasks[0].LastStatus) != "RUNNING" {
@@ -107,7 +107,7 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 		Task:    &state.TaskArn,
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop ecs task '%s'.", state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop ECS task '%s'", state.TaskArn), err)
 	}
 
 	return nil, nil

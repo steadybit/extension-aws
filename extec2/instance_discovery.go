@@ -52,7 +52,7 @@ func (e *ec2Discovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       ec2TargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "EC2 instance", Other: "EC2 instances"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(ec2Icon),
 
@@ -293,14 +293,14 @@ func (e *ec2Discovery) DescribeAttributes() []discovery_kit_api.AttributeDescrip
 		{
 			Attribute: "aws-ec2.hostname.internal",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "internal hostname",
-				Other: "internal hostnames",
+				One:   "Internal hostname",
+				Other: "Internal hostnames",
 			},
 		}, {
 			Attribute: "aws-ec2.hostname.public",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "public hostname",
-				Other: "public hostnames",
+				One:   "Public hostname",
+				Other: "Public hostnames",
 			},
 		}, {
 			Attribute: "aws-ec2.instance.id",
@@ -311,14 +311,14 @@ func (e *ec2Discovery) DescribeAttributes() []discovery_kit_api.AttributeDescrip
 		}, {
 			Attribute: "aws-ec2.instance.name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Instance Name",
-				Other: "Instance Names",
+				One:   "Instance name",
+				Other: "Instance names",
 			},
 		}, {
 			Attribute: "aws-ec2.state",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Instance State",
-				Other: "Instance States",
+				One:   "Instance state",
+				Other: "Instance states",
 			},
 		},
 	}

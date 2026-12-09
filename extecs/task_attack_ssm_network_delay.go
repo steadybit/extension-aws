@@ -26,7 +26,7 @@ func NewEcsTaskNetworkDelayAction() action_kit_sdk.Action[TaskSsmActionState] {
 func getEcsTaskNetworkDelayDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:              fmt.Sprintf("%s.network_delay", ecsTaskTargetId),
-		Label:           "Delay Outgoing Traffic",
+		Label:           "Delay outgoing traffic",
 		Description:     "Inject latency into egress network traffic.",
 		ParameterGroups: new([]action_kit_api.ParameterGroup{trafficFilterGroup}),
 		Parameters: []action_kit_api.ActionParameter{
@@ -41,7 +41,7 @@ func getEcsTaskNetworkDelayDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "networkDelay",
-				Label:        "Network Delay",
+				Label:        "Network delay",
 				Description:  new("How much should the traffic be delayed?"),
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("500ms"),
@@ -59,7 +59,7 @@ func getEcsTaskNetworkDelayDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "ip",
-				Label:        "IP Address/CIDR",
+				Label:        "IP address/CIDR",
 				Description:  new("Restrict to which IP addresses, CIDR blocks or domain names the traffic is affected."),
 				Type:         action_kit_api.ActionParameterTypeStringArray,
 				DefaultValue: new(""),

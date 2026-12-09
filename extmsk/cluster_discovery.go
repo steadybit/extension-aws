@@ -55,7 +55,7 @@ func (r *mskClusterDiscovery) DescribeTarget() discovery_kit_api.TargetDescripti
 	return discovery_kit_api.TargetDescription{
 		Id:       mskBrokerTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "MSK broker", Other: "MSK brokers"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(mskIcon),
 		Table: discovery_kit_api.Table{
@@ -114,8 +114,8 @@ func (r *mskClusterDiscovery) DescribeAttributes() []discovery_kit_api.Attribute
 		}, {
 			Attribute: "aws.msk.broker.id",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS MSK broker id",
-				Other: "AWS MSK broker ids",
+				One:   "AWS MSK broker ID",
+				Other: "AWS MSK broker IDs",
 			},
 		},
 		{

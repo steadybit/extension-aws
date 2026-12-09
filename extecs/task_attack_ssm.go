@@ -48,8 +48,8 @@ var (
 	_ action_kit_sdk.ActionWithStop[TaskSsmActionState]   = (*ecsTaskSsmAction)(nil)
 	_ action_kit_sdk.ActionWithStatus[TaskSsmActionState] = (*ecsTaskSsmAction)(nil)
 
-	errorManagedInstanceNotFound  = errors.New("managed instance for ECS Task not found")
-	errorManagedInstanceAmbiguous = errors.New("found multiple managed instances for ECS Task")
+	errorManagedInstanceNotFound  = errors.New("managed instance for ECS task not found")
+	errorManagedInstanceAmbiguous = errors.New("found multiple managed instances for ECS task")
 	maxWaitForOutput              = 10 * time.Second
 )
 
@@ -95,8 +95,8 @@ func newEcsTaskSsmAction(makeDescription func() action_kit_api.ActionDescription
 		TargetType: ecsTaskTargetId,
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "cluster and service",
-				Description: new("Find ecs task by cluster and service name"),
+				Label:       "Cluster and service",
+				Description: new("Find ECS task by cluster and service name"),
 				Query:       "aws-ecs.cluster.name=\"\" and aws-ecs.service.name=\"\" and aws-ecs.task.amazon-ssm-agent=\"true\"",
 			},
 		}),
@@ -155,7 +155,7 @@ func (e *ecsTaskSsmAction) Prepare(ctx context.Context, state *TaskSsmActionStat
 	if managedInstanceId, err := e.findManagedInstance(ctx, client, state.TaskArn); err == nil {
 		state.ManagedInstanceId = managedInstanceId
 	} else {
-		prepareErr := extension_kit.ToError(fmt.Sprintf("Failed to find managed instance for ECS Task %s", state.TaskArn), err)
+		prepareErr := extension_kit.ToError(fmt.Sprintf("Failed to find managed instance for ECS task %s", state.TaskArn), err)
 
 		if errors.Is(err, errorManagedInstanceNotFound) {
 			if slices.Contains(request.Target.Attributes["aws-ecs.task.enable-execute-command"], "true") {
@@ -191,11 +191,11 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 	if err == nil {
 		e.startHeartbeat(state)
 		state.CommandId = *output.Command.CommandId
-		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS Task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
+		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
 	} else {
 		result.Error = &action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("Failed to start %s on ECS Task %s", e.description.Label, state.TaskArn),
-			Detail: new(fmt.Sprintf("Sending SSM command on ECS Task %s failed. Using document %s(%s) and parameters %+v: %s", state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters, err.Error())),
+			Title:  fmt.Sprintf("Failed to start %s on ECS task %s", e.description.Label, state.TaskArn),
+			Detail: new(fmt.Sprintf("Sending SSM command on ECS task %s failed. Using document %s(%s) and parameters %+v: %s", state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters, err.Error())),
 		}
 	}
 
@@ -220,7 +220,7 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		if isErrInvocationDoesNotExist(err) {
 			return nil, nil
 		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed get status for %s on ECS Task %s", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
 		}
 	}
 
@@ -233,9 +233,9 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 	//As the command will be stuck "InProgress" if the executing managed instance has vanished, we need to check if it still there, so we don't wait on the command timeout.
 	if _, err := e.findManagedInstance(ctx, client, state.TaskArn); err != nil {
 		if errors.Is(err, errorManagedInstanceNotFound) {
-			return nil, extension_kit.ToError(fmt.Sprintf("Managed instance for %s on ECS Task %s went offline during attack.", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Managed instance for %s on ECS task %s went offline during attack", e.description.Label, state.TaskArn), err)
 		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Check on managed instance for %s on ECS Task %s failed", e.description.Label, state.TaskArn), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Check on managed instance for %s on ECS task %s failed", e.description.Label, state.TaskArn), err)
 		}
 	}
 
@@ -255,16 +255,16 @@ func (e *ecsTaskSsmAction) Stop(ctx context.Context, state *TaskSsmActionState) 
 	}
 
 	result := &action_kit_api.StopResult{
-		Messages: utils.AppendInfof(nil, "Cancelling SSM command (%s) for %s on ECS Task %s", state.CommandId, e.description.Label, state.TaskArn),
+		Messages: utils.AppendInfof(nil, "Cancelling SSM command (%s) for %s on ECS task %s", state.CommandId, e.description.Label, state.TaskArn),
 	}
 
 	if _, err := client.CancelCommand(ctx, &ssm.CancelCommandInput{CommandId: &state.CommandId, InstanceIds: []string{state.ManagedInstanceId}}); err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to cancel SSM command (%s) for %s on ECS Task %s", state.CommandId, e.description.Label, state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to cancel SSM command (%s) for %s on ECS task %s", state.CommandId, e.description.Label, state.TaskArn), err)
 	}
 
 	output, err := ssm.NewCommandExecutedWaiter(client, withCommandStatusRetryable()).WaitForOutput(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId}, maxWaitForOutput)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to await end of %s on ECS Task %s", e.description.Label, state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to await end of %s on ECS task %s", e.description.Label, state.TaskArn), err)
 	}
 
 	rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output)
@@ -295,7 +295,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 	var resultError *action_kit_api.ActionKitError
 	if output.Status != types.CommandInvocationStatusSuccess {
 		resultError = &action_kit_api.ActionKitError{
-			Title: fmt.Sprintf("Ended SSM command %s on ECS Task %s with status %s", e.description.Label, state.TaskArn, status),
+			Title: fmt.Sprintf("Ended SSM command %s on ECS task %s with status %s", e.description.Label, state.TaskArn, status),
 		}
 		if stepOutput != nil && stepOutput.StandardOutputContent != nil {
 			if strings.Contains(*stepOutput.StandardOutputContent, "Another stress-ng command is running, exiting...") {
@@ -341,7 +341,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 	go func(parameters map[string][]string, ctx context.Context, cancel func()) {
 		client, err := e.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 		if err != nil {
-			log.Warn().Err(err).Msgf("Failed to create heartbeat client for ECS Task %s", state.TaskArn)
+			log.Warn().Err(err).Msgf("Failed to create heartbeat client for ECS task %s", state.TaskArn)
 			return
 		}
 
@@ -352,13 +352,13 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 		for {
 			select {
 			case <-ctx.Done():
-				log.Info().Msgf("Heartbeat stopped on ECS Task %s", state.TaskArn)
+				log.Info().Msgf("Heartbeat stopped on ECS task %s", state.TaskArn)
 				return
 			case <-ticker.C:
-				log.Info().Msgf("Sending heartbeat to ECS Task %s", state.TaskArn)
+				log.Info().Msgf("Sending heartbeat to ECS task %s", state.TaskArn)
 
 				if err := (*e.ssmCommandInvocation.updateHeartbeatParameters)(parameters); err != nil {
-					log.Warn().Err(err).Msgf("Failed to update heartbeat parameters for ECS Task %s", state.TaskArn)
+					log.Warn().Err(err).Msgf("Failed to update heartbeat parameters for ECS task %s", state.TaskArn)
 					return
 				}
 				_, err = client.SendCommand(ctx, &ssm.SendCommandInput{
@@ -370,7 +370,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 					TimeoutSeconds:  new(int32(30)),
 				})
 				if err != nil {
-					log.Warn().Err(err).Msgf("Failed to send heartbeat command to ECS Task %s", state.TaskArn)
+					log.Warn().Err(err).Msgf("Failed to send heartbeat command to ECS task %s", state.TaskArn)
 				}
 			}
 		}

@@ -5,7 +5,7 @@ package extecs
 
 import "github.com/steadybit/action-kit/go/action_kit_api/v2"
 
-const groupTrafficFilter = "Traffic Filter"
+const groupTrafficFilter = "Traffic filter"
 
 // An empty IP/CIDR filter is sent as 0.0.0.0/0.
 var trafficFilterGroup = action_kit_api.ParameterGroup{

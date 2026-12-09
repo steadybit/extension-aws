@@ -176,7 +176,7 @@ func TestEcsTaskStopActionForwardsError(t *testing.T) {
 	})
 
 	// Then
-	assert.ErrorContains(t, err, "Failed to stop ecs task 'my-task-arn'.")
+	assert.ErrorContains(t, err, "Failed to stop ECS task 'my-task-arn'")
 	assert.Nil(t, result)
 
 	api.AssertExpectations(t)

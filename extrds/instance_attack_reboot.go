@@ -31,15 +31,15 @@ func (f rdsInstanceRebootAttack) NewEmptyState() RdsInstanceAttackState {
 func (f rdsInstanceRebootAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.reboot", rdsInstanceTargetId),
-		Label:       "Trigger DB Instance Reboot",
-		Description: "Triggers rebooting a database instance",
+		Label:       "Trigger DB instance reboot",
+		Description: "Triggers rebooting a database instance.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(rdsIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: rdsInstanceTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "rds instance id",
+					Label: "RDS instance ID",
 					Query: "aws.rds.instance.id=\"\"",
 				},
 			}),
@@ -57,7 +57,7 @@ func (f rdsInstanceRebootAttack) Describe() action_kit_api.ActionDescription {
 					Content: "You can't enable force failover if the instance isn't configured for Multi-AZ.",
 					Type:    action_kit_api.HintInfo,
 				},
-				Label: "Force Failover",
+				Label: "Force failover",
 				Name:  "force-failover",
 				Type:  action_kit_api.ActionParameterTypeBoolean,
 			},

@@ -26,7 +26,7 @@ func NewEcsTaskNetworkLossAction() action_kit_sdk.Action[TaskSsmActionState] {
 func getEcsTaskNetworkLossDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:              fmt.Sprintf("%s.network_loss", ecsTaskTargetId),
-		Label:           "Drop Outgoing Traffic",
+		Label:           "Drop outgoing traffic",
 		Description:     "Cause packet loss for outgoing network traffic (egress).",
 		ParameterGroups: new([]action_kit_api.ParameterGroup{trafficFilterGroup}),
 		Parameters: []action_kit_api.ActionParameter{
@@ -41,7 +41,7 @@ func getEcsTaskNetworkLossDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "percentage",
-				Label:        "Network Loss",
+				Label:        "Network loss",
 				Description:  new("How much of the traffic should be lost?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("70"),
@@ -50,7 +50,7 @@ func getEcsTaskNetworkLossDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "ip",
-				Label:        "IP Address/CIDR",
+				Label:        "IP address/CIDR",
 				Description:  new("Restrict to which IP addresses or blocks the traffic is affected."),
 				Type:         action_kit_api.ActionParameterTypeStringArray,
 				DefaultValue: new(""),

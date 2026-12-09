@@ -67,7 +67,7 @@ func (f EcsServiceTaskCountCheckAction) NewEmptyState() EcsServiceTaskCountCheck
 func (f EcsServiceTaskCountCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ecsServiceTaskCountCheckActionId,
-		Label:       "Service Task Count",
+		Label:       "Service task count",
 		Description: "Verify service task counts.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ecsServiceIcon),
@@ -80,7 +80,7 @@ func (f EcsServiceTaskCountCheckAction) Describe() action_kit_api.ActionDescript
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "cluster and service",
+					Label:       "Cluster and service",
 					Description: new("Find service by cluster and service name"),
 					Query:       "aws-ecs.cluster.name=\"\" AND aws-ecs.service.name=\"\"",
 				},
@@ -106,23 +106,23 @@ func (f EcsServiceTaskCountCheckAction) Describe() action_kit_api.ActionDescript
 				Required:     new(true),
 				Options: new([]action_kit_api.ParameterOption{
 					action_kit_api.ExplicitParameterOption{
-						Label: "running count > 0",
+						Label: "Running count > 0",
 						Value: runningCountMin1,
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "running count = desired count",
+						Label: "Running count = desired count",
 						Value: runningCountEqualsDesiredCount,
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "running count < desired count",
+						Label: "Running count < desired count",
 						Value: runningCountLessThanDesiredCount,
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "running count increases",
+						Label: "Running count increases",
 						Value: runningCountIncreased,
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "running count decreases",
+						Label: "Running count decreases",
 						Value: runningCountDecreased,
 					},
 				}),
@@ -139,7 +139,7 @@ func (f EcsServiceTaskCountCheckAction) Describe() action_kit_api.ActionDescript
 func (f EcsServiceTaskCountCheckAction) Prepare(_ context.Context, state *EcsServiceTaskCountCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config EcsServiceTaskCountCheckConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extensionkit.ToError("Failed to unmarshal the config.", err)
+		return nil, extensionkit.ToError("Failed to unmarshal the config", err)
 	}
 
 	awsAccount := extutil.MustHaveValue(request.Target.Attributes, "aws.account")[0]

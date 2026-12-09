@@ -52,7 +52,7 @@ func (d *ruleDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       ruleTargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "EventBridge rule", Other: "EventBridge rules"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(eventBridgeIcon),
 		Table: discovery_kit_api.Table{

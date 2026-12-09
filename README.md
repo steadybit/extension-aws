@@ -365,7 +365,7 @@ If only the action of Stopping the task in ECS is sufficient, then you need to a
   ]
 }
 ```
-If you want to perform the stress CPU/memory/io or fill disk attacks on ECS Tasks you need to include the following permission as well, and then you can proceed with the installation of the **SSM Agent which is needed to run these actions**❗️.
+If you want to perform the stress CPU/memory/io or fill disk attacks on ECS tasks you need to include the following permission as well, and then you can proceed with the installation of the **SSM Agent which is needed to run these actions**❗️.
 
 ```
 
@@ -660,7 +660,7 @@ Steps:
 </details>
 
 <details>
-    <summary>Authenticate when running as ECS Task</summary>
+    <summary>Authenticate when running as ECS task</summary>
 
 The `taskRoleArn` of your task definition needs to have the required permissions mentioned [here](#ecs-permissions). Make sure, that the
 role can be assumed by ECS and provide a
@@ -742,7 +742,7 @@ AWS_SECRET_ACCESS_KEY=<replace-with-aws-secret-access-key>
 
 </details>
 
-### Assume Role into Multiple AWS Accounts
+### Assume role into multiple AWS accounts
 
 By default, the extension uses the provided credentials to discover all resources within the belonging AWS account. To
 interact with multiple AWS accounts using
@@ -761,10 +761,10 @@ If you are using our helm-chart, you can use the parameter `aws.assumeRoles`.
 
 > [!IMPORTANT]
 > If you use multiple roles to access the SAME account, make sure to use the
-> [Advanced Assume Role configuration](#advanced-assume-role-configuration) and set up appropriate
+> [advanced assume role configuration](#advanced-assume-role-configuration) and set up appropriate
 > [tag filters](#tag-filters) per role. Any target need to be reported by exactly one role.
 
-#### Necessary AWS Configuration
+#### Necessary AWS configuration
 
 IAM policies need to be correctly configured for cross-account role assumption. In a nutshell, these are the necessary
 steps:
@@ -800,7 +800,7 @@ steps:
    }
    ```
 
-### Multi Region Support
+### Multi region support
 
 By default, the extension will discover targets only in the AWS Region that is provided by the current authentication (environment variable `AWS_REGION`).
 
@@ -810,7 +810,7 @@ If you want to discover targets in multiple regions, you can set the `STEADYBIT_
 STEADYBIT_EXTENSION_REGIONS='us-east-1,us-west-2'
 ```
 
-### Tag Filters
+### Tag filters
 
 You can filter the discovered targets by tags. The `STEADYBIT_EXTENSION_TAG_FILTERS` environment variable can be set to a json containing tag filters. Example:
 
@@ -822,7 +822,7 @@ STEADYBIT_EXTENSION_TAG_FILTERS='[{"key":"application", "values":["Demo","Shop"]
 
 If you want to use Tag-Filters, make sure to provide the permissions `tag:GetResources`. We are using the [Resource Groups Tagging API](https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/overview.html) to filter resources that don't have a filter option included in their own APIs.
 
-### Advanced Assume Role configuration
+### Advanced assume role configuration
 
 If you are using `STEADYBIT_EXTENSION_REGIONS` or `STEADYBIT_EXTENSION_TAG_FILTERS`, each entry will be applied for each
 role specified in `STEADYBIT_EXTENSION_ASSUME_ROLES`. If you want to apply different regions or tag filters for each
@@ -835,7 +835,7 @@ Example:
 STEADYBIT_EXTENSION_ASSUME_ROLES_ADVANCED='[{"assumeRole":"arn:aws:iam::1111111111:role/steadybit-extension-aws","tagFilters":[{"key":"application", "values":["Demo-EU"]}], "region":"eu-central-1"},{"assumeRole":"arn:aws:iam::2222222222:role/steadybit-extension-aws","tagFilters":[{"key":"application", "values":["Demo-US"]}], "region":"us-east-1"}]'
 ```
 
-### Agent Lockout - Requirements
+### Agent lockout - requirements
 
 In order to prevent the agent or the extension of beeing locked out by their own attacks, we implemented some security
 checks.
@@ -910,7 +910,7 @@ helm upgrade steadybit-extension-aws \
     steadybit-extension-aws/steadybit-extension-aws
 ```
 
-### Linux Package
+### Linux package
 
 Please use
 our [agent-linux.sh script](https://docs.steadybit.com/install-and-configure/install-agent/install-on-linux-hosts)
@@ -925,7 +925,7 @@ Make sure that the extension is registered with the agent. In most cases this is
 the [documentation](https://docs.steadybit.com/install-and-configure/install-agent/extension-registration) for more
 information about extension registration and how to verify.
 
-## Version and Revision
+## Version and revision
 
 The version and revision of the extension:
 - are printed during the startup of the extension

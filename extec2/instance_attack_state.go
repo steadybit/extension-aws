@@ -48,20 +48,20 @@ func (e *ec2InstanceStateAction) NewEmptyState() InstanceStateChangeState {
 func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ec2InstanceStateActionId,
-		Label:       "Change Instance State",
-		Description: "Reboot, terminate, stop or hibernate EC2 instances",
+		Label:       "Change instance state",
+		Description: "Reboot, terminate, stop or hibernate EC2 instances.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ec2Icon),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: ec2TargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "instance-id",
+					Label:       "Instance ID",
 					Description: new("Find ec2-instance by instance-id"),
 					Query:       "aws-ec2.instance.id=\"\"",
 				},
 				{
-					Label:       "instance-name",
+					Label:       "Instance name",
 					Description: new("Find ec2-instance by instance-name"),
 					Query:       "aws-ec2.instance.name=\"\"",
 				},
@@ -75,7 +75,7 @@ func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:        "action",
 				Label:       "Action",
-				Description: new("The kind of state change operation to execute for the EC2 instances"),
+				Description: new("The kind of state change operation to execute for the EC2 instances."),
 				Required:    new(true),
 				Type:        action_kit_api.ActionParameterTypeString,
 				Options: new([]action_kit_api.ParameterOption{
@@ -108,7 +108,7 @@ func (e *ec2InstanceStateAction) Describe() action_kit_api.ActionDescription {
 func (e *ec2InstanceStateAction) Prepare(_ context.Context, state *InstanceStateChangeState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	action := request.Config["action"]
 	if action == nil {
-		return nil, extension_kit.ToError("Missing attack action parameter.", nil)
+		return nil, extension_kit.ToError("Missing attack action parameter", nil)
 	}
 
 	state.Account = extutil.MustHaveValue(request.Target.Attributes, "aws.account")[0]

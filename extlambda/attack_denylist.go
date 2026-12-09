@@ -19,8 +19,8 @@ func getDenylistDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:              fmt.Sprintf("%s.denylist", lambdaTargetID),
 		Version:         extbuild.GetSemverVersionStringOrUnknown(),
-		Label:           "Block TCP Connections",
-		Description:     "Blocks TCP connection made to listed host(s)",
+		Label:           "Block TCP connections",
+		Description:     "Blocks TCP connection made to listed host(s).",
 		Icon:            new(lambdaTargetIcon),
 		TargetSelection: &lambdaTargetSelection,
 		Technology:      new("AWS"),
@@ -49,7 +49,7 @@ func getDenylistDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "denylist",
-				Label:        "Hostname Deny Regex",
+				Label:        "Hostname deny regex",
 				Description:  new("Regular expression to match the hostname to deny traffic."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(".*"),

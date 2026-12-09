@@ -32,16 +32,16 @@ func (f mskRebootBrokerAttack) NewEmptyState() KafkaAttackState {
 func (f mskRebootBrokerAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.reboot-broker", mskBrokerTargetId),
-		Label:       "Trigger Broker Reboot",
-		Description: "Triggers broker reboot",
+		Label:       "Trigger broker reboot",
+		Description: "Triggers broker reboot.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(mskIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: mskBrokerTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "msk cluster id and broker id",
-					Description: new("Find broker by id and cluster id"),
+					Label:       "MSK cluster ID and broker ID",
+					Description: new("Find broker by ID and cluster ID"),
 					Query:       "aws.msk.cluster.id=\"\" and aws.msk.cluster.broker.id=\"\"",
 				},
 			}),
@@ -67,7 +67,7 @@ func (f mskRebootBrokerAttack) Prepare(_ context.Context, state *KafkaAttackStat
 func (f mskRebootBrokerAttack) Start(ctx context.Context, state *KafkaAttackState) (*action_kit_api.StartResult, error) {
 	client, err := f.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize Msk client for AWS account %s", state.Account), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize MSK client for AWS account %s", state.Account), err)
 	}
 
 	input := kafka.RebootBrokerInput{
@@ -81,7 +81,7 @@ func (f mskRebootBrokerAttack) Start(ctx context.Context, state *KafkaAttackStat
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("MSK kafka cluster %s broker %s reboot triggered", state.ClusterName, state.BrokerID),
+			Message: fmt.Sprintf("MSK Kafka cluster %s broker %s reboot triggered", state.ClusterName, state.BrokerID),
 		}},
 	}, nil
 

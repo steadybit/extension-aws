@@ -62,7 +62,7 @@ func (e *ecsServiceDiscovery) DescribeTarget() discovery_kit_api.TargetDescripti
 			One:   "ECS service",
 			Other: "ECS services",
 		},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(ecsServiceIcon),
 

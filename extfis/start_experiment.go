@@ -48,8 +48,8 @@ func (f FisExperimentAction) NewEmptyState() FisExperimentState {
 func (f FisExperimentAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          FisActionId,
-		Label:       "AWS FIS Experiment",
-		Description: "Start an AWS FIS experiment",
+		Label:       "AWS FIS experiment",
+		Description: "Start an AWS FIS experiment.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(fisIcon),
 		Technology:  new("AWS"),
@@ -59,12 +59,12 @@ func (f FisExperimentAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionExactlyOne),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "template-id",
+					Label:       "Template ID",
 					Description: new("Find fis-template by template-id"),
 					Query:       "aws.fis.experiment.template.id=\"\"",
 				},
 				{
-					Label:       "template-name",
+					Label:       "Template name",
 					Description: new("Find fis-template by template-name"),
 					Query:       "aws.fis.experiment.template.name=\"\"",
 				},
@@ -122,7 +122,7 @@ func startExperiment(ctx context.Context, state *FisExperimentState, clientProvi
 
 	clientToken, err := uuid.NewRandom()
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to generate a random client-token.", err)
+		return nil, extension_kit.ToError("Failed to generate a random client-token", err)
 	}
 
 	input := fis.StartExperimentInput{
@@ -179,7 +179,7 @@ func statusExperiment(ctx context.Context, state *FisExperimentState, clientProv
 			result.Completed = true
 		} else if experiment.Experiment.State.Status == types.ExperimentStatusFailed {
 			result.Error = new(action_kit_api.ActionKitError{
-				Title:  "FIS Experiment failed",
+				Title:  "FIS experiment failed",
 				Detail: experiment.Experiment.State.Reason,
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})

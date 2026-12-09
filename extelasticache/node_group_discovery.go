@@ -53,8 +53,8 @@ func (r *elasticacheReplicationGroupDiscovery) Describe() discovery_kit_api.Disc
 func (r *elasticacheReplicationGroupDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       elasticacheNodeGroupTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "Elasticache", Other: "Elasticaches"},
-		Category: new("cloud"),
+		Label:    discovery_kit_api.PluralLabel{One: "ElastiCache", Other: "ElastiCaches"},
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(elasticacheIcon),
 		Table: discovery_kit_api.Table{
@@ -78,51 +78,51 @@ func (r *elasticacheReplicationGroupDiscovery) DescribeAttributes() []discovery_
 		{
 			Attribute: "aws.elasticache.replication-group.id",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group ID",
-				Other: "AWS Elasticache replication group IDs",
+				One:   "AWS ElastiCache replication group ID",
+				Other: "AWS ElastiCache replication group IDs",
 			},
 		}, {
 			Attribute: "aws.elasticache.replication-group.status",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group status",
-				Other: "AWS Elasticache replication group status",
+				One:   "AWS ElastiCache replication group status",
+				Other: "AWS ElastiCache replication group status",
 			},
 		}, {
 			Attribute: "aws.elasticache.replication-group.multi-az",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group Multi-AZ",
-				Other: "AWS Elasticache replication group Multi-AZ",
+				One:   "AWS ElastiCache replication group Multi-AZ",
+				Other: "AWS ElastiCache replication group Multi-AZ",
 			},
 		}, {
 			Attribute: "aws.elasticache.replication-group.cluster-mode",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group cluster mode",
-				Other: "AWS Elasticache replication group cluster modes",
+				One:   "AWS ElastiCache replication group cluster mode",
+				Other: "AWS ElastiCache replication group cluster modes",
 			},
 		}, {
 			Attribute: "aws.elasticache.replication-group.cache-node-type",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group cache node type",
-				Other: "AWS Elasticache replication group cache node types",
+				One:   "AWS ElastiCache replication group cache node type",
+				Other: "AWS ElastiCache replication group cache node types",
 			},
 		},
 		{
 			Attribute: "aws.elasticache.replication-group.automatic-failover",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group automatic failover setting",
-				Other: "AWS Elasticache replication group automatic failover settings",
+				One:   "AWS ElastiCache replication group automatic failover setting",
+				Other: "AWS ElastiCache replication group automatic failover settings",
 			},
 		}, {
 			Attribute: "aws.elasticache.replication-group.node-group.id",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group node group id",
-				Other: "AWS Elasticache replication group node group ids",
+				One:   "AWS ElastiCache replication group node group ID",
+				Other: "AWS ElastiCache replication group node group IDs",
 			},
 		}, {
 			Attribute: "aws.elasticache.replication-group.node-group.status",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "AWS Elasticache replication group node group status",
-				Other: "AWS Elasticache replication group node group status",
+				One:   "AWS ElastiCache replication group node group status",
+				Other: "AWS ElastiCache replication group node group status",
 			},
 		},
 	}

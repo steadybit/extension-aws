@@ -48,8 +48,8 @@ func (f EcsServiceEventLogAction) NewEmptyState() EcsServiceEventLogState {
 func (f EcsServiceEventLogAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ecsServiceEventLogActionId,
-		Label:       "Service Event Log",
-		Description: "Collect service events from ECS",
+		Label:       "Service event log",
+		Description: "Collect service events from ECS.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ecsServiceIcon),
 		Technology:  new("AWS"),
@@ -61,7 +61,7 @@ func (f EcsServiceEventLogAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "cluster and service",
+					Label:       "Cluster and service",
 					Description: new("Find service by cluster and service name"),
 					Query:       "aws-ecs.cluster.name=\"\" AND aws-ecs.service.name=\"\"",
 				},
@@ -81,7 +81,7 @@ func (f EcsServiceEventLogAction) Describe() action_kit_api.ActionDescription {
 		Widgets: new([]action_kit_api.Widget{
 			action_kit_api.LogWidget{
 				Type:    action_kit_api.ComSteadybitWidgetLog,
-				Title:   "Service Events",
+				Title:   "Service events",
 				LogType: LogType,
 			},
 		}),

@@ -53,7 +53,7 @@ func (d *queueDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       queueTargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "SQS queue", Other: "SQS queues"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(sqsIcon),
 		Table: discovery_kit_api.Table{

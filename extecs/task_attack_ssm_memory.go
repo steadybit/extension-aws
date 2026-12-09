@@ -38,8 +38,8 @@ func getEcsTaskStressMemoryParameters(request action_kit_api.PrepareActionReques
 func getEcsTaskStressMemoryDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stress_mem", ecsTaskTargetId),
-		Label:       "Stress Memory",
-		Description: "Stresses Memory for the given duration.",
+		Label:       "Stress memory",
+		Description: "Stresses memory for the given duration.",
 		Hint: &action_kit_api.ActionHint{
 			Type:    action_kit_api.HintInfo,
 			Content: "This action targets the entire task. Not individual containers inside it.",
@@ -47,7 +47,7 @@ func getEcsTaskStressMemoryDescription() action_kit_api.ActionDescription {
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Name:         "percent",
-				Label:        "Memory Percentage",
+				Label:        "Memory percentage",
 				Description:  new("How many the percent of the available virtual memory shall be used?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("100"),

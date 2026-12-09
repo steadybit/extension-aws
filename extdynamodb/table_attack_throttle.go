@@ -47,7 +47,7 @@ func (a *tableThrottleAttack) NewEmptyState() TableThrottleAttackState {
 func (a *tableThrottleAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:    fmt.Sprintf("%s.throttle", tableTargetId),
-		Label: "Change Read/Write Table Capacity",
+		Label: "Change read/write table capacity",
 		Description: "Temporarily lowers a PROVISIONED-mode DynamoDB table's read + write capacity (and the capacity of each GSI) to force ProvisionedThroughputExceededException. " +
 			"Validates client retry / backoff logic and circuit breakers. Original capacities are restored on stop. " +
 			"Tables in PAY_PER_REQUEST mode are not supported (no fixed capacity to lower). If the table has Application Auto Scaling, the autoscaler will eventually scale back up; " +
@@ -58,7 +58,7 @@ func (a *tableThrottleAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: tableTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "by table name",
+					Label:       "By table name",
 					Description: new("Find DynamoDB table by name"),
 					Query:       "aws.dynamodb.table.name=\"\"",
 				},
@@ -112,7 +112,7 @@ func (a *tableThrottleAttack) Prepare(ctx context.Context, state *TableThrottleA
 	read := int64(extutil.ToInt(request.Config["readCapacity"]))
 	write := int64(extutil.ToInt(request.Config["writeCapacity"]))
 	if read < 1 || write < 1 {
-		return nil, extension_kit.ToError("readCapacity and writeCapacity must be >= 1.", nil)
+		return nil, extension_kit.ToError("readCapacity and writeCapacity must be >= 1", nil)
 	}
 	state.TargetReadCapacity = read
 	state.TargetWriteCapacity = write
@@ -131,7 +131,7 @@ func (a *tableThrottleAttack) Prepare(ctx context.Context, state *TableThrottleA
 
 	// PAY_PER_REQUEST tables have no fixed capacity; reject.
 	if out.Table.BillingModeSummary != nil && out.Table.BillingModeSummary.BillingMode == ddbtypes.BillingModePayPerRequest {
-		return nil, extension_kit.ToError(fmt.Sprintf("DynamoDB table %s is in PAY_PER_REQUEST mode; throttle attack only supports PROVISIONED tables.", state.TableName), nil)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("DynamoDB table %s is in PAY_PER_REQUEST mode", state.TableName), Detail: new("The throttle attack only supports PROVISIONED tables.")}
 	}
 
 	if pt := out.Table.ProvisionedThroughput; pt != nil {
@@ -161,7 +161,7 @@ func (a *tableThrottleAttack) Prepare(ctx context.Context, state *TableThrottleA
 			}
 		}
 		if !needsGsiChange {
-			return nil, extension_kit.ToError(fmt.Sprintf("Target capacity (RCU=%d, WCU=%d) already equals current capacity for table %s; pick different values to actually throttle.", state.TargetReadCapacity, state.TargetWriteCapacity, state.TableName), nil)
+			return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("Target capacity already equals current capacity for table %s", state.TableName), Detail: new(fmt.Sprintf("RCU=%d, WCU=%d. Pick different values to throttle the table.", state.TargetReadCapacity, state.TargetWriteCapacity))}
 		}
 	}
 

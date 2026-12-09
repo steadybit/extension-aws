@@ -151,7 +151,7 @@ func TestStatusExperiment(t *testing.T) {
 	assert.Equal(t, (*result.Messages)[0].Message, "FIS experiment summary:\nstepA: completed\nstepB: failed (Internal error.)\nstepC: cancelled\n")
 	assert.True(t, result.Completed)
 	assert.Equal(t, result.Error.Status, extutil.Ptr(action_kit_api.Failed))
-	assert.Equal(t, result.Error.Title, "FIS Experiment failed")
+	assert.Equal(t, result.Error.Title, "FIS experiment failed")
 	assert.Equal(t, result.Error.Detail, new("stepB failed"))
 }
 

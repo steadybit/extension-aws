@@ -39,7 +39,7 @@ func (a *queueVisibilityTimeoutAttack) NewEmptyState() QueueVisibilityTimeoutAtt
 func (a *queueVisibilityTimeoutAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:    fmt.Sprintf("%s.visibility-timeout", queueTargetType),
-		Label: "Change Queue Visibility Timeout",
+		Label: "Change queue visibility timeout",
 		Description: "Temporarily changes the SQS queue's visibility timeout. Set it very low (0-5s) to force premature redelivery and stress consumer idempotency, " +
 			"or very high (close to the 12-hour max) to stall redelivery and reveal stuck-message handling. Original timeout is restored on stop.",
 		Version: extbuild.GetSemverVersionStringOrUnknown(),
@@ -48,7 +48,7 @@ func (a *queueVisibilityTimeoutAttack) Describe() action_kit_api.ActionDescripti
 			TargetType: queueTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "by queue name",
+					Label:       "By queue name",
 					Description: new("Find SQS queue by name"),
 					Query:       "aws.sqs.queue.name=\"\"",
 				},
@@ -93,7 +93,7 @@ func (a *queueVisibilityTimeoutAttack) Prepare(ctx context.Context, state *Queue
 
 	target := extutil.ToInt(request.Config["visibilityTimeoutSeconds"])
 	if target < 0 || target > 43200 {
-		return nil, extension_kit.ToError("visibilityTimeoutSeconds must be between 0 and 43200 (12 hours).", nil)
+		return nil, extension_kit.ToError("visibilityTimeoutSeconds must be between 0 and 43200 (12 hours)", nil)
 	}
 	state.TargetVisibilityTimeout = int32(target)
 

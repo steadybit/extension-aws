@@ -33,15 +33,15 @@ func (f rdsInstanceStopAttack) NewEmptyState() RdsInstanceAttackState {
 func (f rdsInstanceStopAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stop", rdsInstanceTargetId),
-		Label:       "Trigger DB Instance Stop",
-		Description: "Triggers stopping a DB instance",
+		Label:       "Trigger DB instance stop",
+		Description: "Triggers stopping a DB instance.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(rdsIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: rdsInstanceTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "rds instance id",
+					Label: "RDS instance ID",
 					Query: "aws.rds.instance.id=\"\"",
 				},
 			}),

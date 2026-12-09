@@ -52,7 +52,7 @@ func (f *fisTemplateDiscovery) DescribeTarget() discovery_kit_api.TargetDescript
 	return discovery_kit_api.TargetDescription{
 		Id:       fisTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "FIS experiment", Other: "FIS experiments"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(fisIcon),
 
@@ -78,8 +78,8 @@ func (f *fisTemplateDiscovery) DescribeAttributes() []discovery_kit_api.Attribut
 		{
 			Attribute: "aws.fis.experiment.template.name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "template name",
-				Other: "template names",
+				One:   "Template name",
+				Other: "Template names",
 			},
 		}, {
 			Attribute: "aws.fis.experiment.template.description",

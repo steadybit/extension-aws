@@ -52,7 +52,7 @@ func (d *brokerDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       brokerTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "Amazon MQ broker", Other: "Amazon MQ brokers"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(mqIcon),
 		Table: discovery_kit_api.Table{

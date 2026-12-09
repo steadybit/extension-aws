@@ -1,19 +1,19 @@
-# Setup for ECS Task attacks using the SSM
+# Setup for ECS task attacks using the SSM
 
-The SSM agent performs the stress CPU/memory/IO, Fill Disk and network attacks on ECS.
-You must add the SSM agent to your ECS Task Definitions and deploy it with your application in the same ECS Task.
-This is not performed by the extension-aws to not trigger an unanticipated restart of your ECS Tasks.
+The SSM agent performs the stress CPU/memory/IO, fill disk and network attacks on ECS.
+You must add the SSM agent to your ECS task definitions and deploy it with your application in the same ECS task.
+This is not performed by the extension-aws to not trigger an unanticipated restart of your ECS tasks.
 
 To execute attacks the targeted task must support fault injections by setting the `enableFaultInjection` property to `true`.
 Furthermore, network attacks and the stop process attack require the task to set `pidMode` to `task` and `networkMode` to a value other than `bridge`.
 
-This setup is the same as you would use for [AWS FIS on ECS Tasks](https://docs.aws.amazon.com/fis/latest/userguide/ecs-task-actions.html).
+This setup is the same as you would use for [AWS FIS on ECS tasks](https://docs.aws.amazon.com/fis/latest/userguide/ecs-task-actions.html).
 
 Please note that the SSM agent is not supported on Windows containers or Tasks with the ECS's `execute command` feature enabled.
 
 Also make sure the extension is granted the [necessary permissions](./README.md#ecs-permissions).
 
-## 1. IAM Role for the SSM Managed Instance
+## 1. IAM role for the SSM managed instance
 
 The SSM agent will register in the SSM as a managed instance and needs an IAM role to do so.
 Create a role with the [AmazonSSMManagedInstanceCore](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonSSMManagedInstanceCore.html) managed policy attached and add the following policies:
@@ -40,9 +40,9 @@ Create a role with the [AmazonSSMManagedInstanceCore](https://docs.aws.amazon.co
 }
 ```
 
-## 2. SSM IAM Permissions for the ECS Task Role
+## 2. SSM IAM permissions for the ECS task role
 
-Add the following policy to the ECS Task Role used to run the tasks (! this is not the same role used by the extension).
+Add the following policy to the ECS task role used to run the tasks (! this is not the same role used by the extension).
 Specify the ARN of the role created in step 1 in the Resource section.
 
 ```json{
@@ -68,9 +68,9 @@ Specify the ARN of the role created in step 1 in the Resource section.
 }
 ```
 
-## 3. Add the SSM agent container to your ECS Task Definition
+## 3. Add the SSM agent container to your ECS task definition
 
-Add the ss-agent container to your ECS Task Definition.
+Add the ss-agent container to your ECS task definition.
 Specify the ARN of the role created in step 1 for the `MANAGED_INSTANCE_ROLE_NAME` environment variable section.
 
 [Readable version of the script executed by this container](https://docs.aws.amazon.com/fis/latest/userguide/ecs-task-actions.html#ecs-task-reference)

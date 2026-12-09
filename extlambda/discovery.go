@@ -61,7 +61,7 @@ func (*lambdaDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 		Label: discovery_kit_api.PluralLabel{One: "AWS Lambda", Other: "AWS Lambdas"},
 
 		// Category for the targets to appear in
-		Category: new("cloud"),
+		Category: new("Cloud"),
 
 		// Specify attributes shown in table columns and to be used for sorting
 		Table: discovery_kit_api.Table{
@@ -86,8 +86,8 @@ func (*lambdaDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescri
 		{
 			Attribute: "aws.lambda.function-name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Function Name",
-				Other: "Function Names",
+				One:   "Function name",
+				Other: "Function names",
 			},
 		},
 		{
@@ -107,8 +107,8 @@ func (*lambdaDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescri
 		{
 			Attribute: "aws.lambda.codeSize",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Code Size",
-				Other: "Code Sizes",
+				One:   "Code size",
+				Other: "Code sizes",
 			},
 		}, {
 			Attribute: "aws.lambda.description",
@@ -125,14 +125,14 @@ func (*lambdaDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescri
 		}, {
 			Attribute: "aws.lambda.memory-size",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Memory Size",
-				Other: "Memory Sizes",
+				One:   "Memory size",
+				Other: "Memory sizes",
 			},
 		}, {
 			Attribute: "aws.lambda.last-modified",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Last Modified",
-				Other: "Last Modified",
+				One:   "Last modified",
+				Other: "Last modified",
 			},
 		}, {
 			Attribute: "aws.lambda.version",
@@ -151,8 +151,8 @@ func (*lambdaDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescri
 		{
 			Attribute: "aws.lambda.package-type",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Package Type",
-				Other: "Package Types",
+				One:   "Package type",
+				Other: "Package types",
 			},
 		}, {
 			Attribute: "aws.lambda.architecture",
@@ -163,8 +163,8 @@ func (*lambdaDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescri
 		}, {
 			Attribute: "aws.lambda.failure-injection-param",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Failure Injection SSM Parameter",
-				Other: "Failure Injection SSM Parameters",
+				One:   "Failure injection SSM parameter",
+				Other: "Failure injection SSM parameters",
 			},
 		}, {
 			Attribute: "aws.lambda.master-arn",

@@ -51,8 +51,8 @@ func (d *natGatewayDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 func (d *natGatewayDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       natGatewayTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "NAT Gateway", Other: "NAT Gateways"},
-		Category: new("cloud"),
+		Label:    discovery_kit_api.PluralLabel{One: "NAT gateway", Other: "NAT gateways"},
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(natGatewayIcon),
 		Table: discovery_kit_api.Table{
@@ -70,14 +70,14 @@ func (d *natGatewayDiscovery) DescribeTarget() discovery_kit_api.TargetDescripti
 
 func (d *natGatewayDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescription {
 	return []discovery_kit_api.AttributeDescription{
-		{Attribute: "aws.nat-gateway.id", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway ID", Other: "NAT Gateway IDs"}},
-		{Attribute: "aws.nat-gateway.connectivity-type", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway connectivity type", Other: "NAT Gateway connectivity types"}},
-		{Attribute: "aws.nat-gateway.state", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway state", Other: "NAT Gateway states"}},
-		{Attribute: "aws.nat-gateway.subnet", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway subnet", Other: "NAT Gateway subnets"}},
-		{Attribute: "aws.nat-gateway.vpc", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway VPC", Other: "NAT Gateway VPCs"}},
-		{Attribute: "aws.nat-gateway.elastic-ips", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway Elastic IP", Other: "NAT Gateway Elastic IPs"}},
-		{Attribute: "aws.vpc.nat-gateway-count-in-vpc", Label: discovery_kit_api.PluralLabel{One: "NAT Gateways in VPC", Other: "NAT Gateways in VPC"}},
-		{Attribute: "aws.nat-gateway.availability-mode", Label: discovery_kit_api.PluralLabel{One: "NAT Gateway availability mode", Other: "NAT Gateway availability modes"}},
+		{Attribute: "aws.nat-gateway.id", Label: discovery_kit_api.PluralLabel{One: "NAT gateway ID", Other: "NAT gateway IDs"}},
+		{Attribute: "aws.nat-gateway.connectivity-type", Label: discovery_kit_api.PluralLabel{One: "NAT gateway connectivity type", Other: "NAT gateway connectivity types"}},
+		{Attribute: "aws.nat-gateway.state", Label: discovery_kit_api.PluralLabel{One: "NAT gateway state", Other: "NAT gateway states"}},
+		{Attribute: "aws.nat-gateway.subnet", Label: discovery_kit_api.PluralLabel{One: "NAT gateway subnet", Other: "NAT gateway subnets"}},
+		{Attribute: "aws.nat-gateway.vpc", Label: discovery_kit_api.PluralLabel{One: "NAT gateway VPC", Other: "NAT gateway VPCs"}},
+		{Attribute: "aws.nat-gateway.elastic-ips", Label: discovery_kit_api.PluralLabel{One: "NAT gateway Elastic IP", Other: "NAT gateway Elastic IPs"}},
+		{Attribute: "aws.vpc.nat-gateway-count-in-vpc", Label: discovery_kit_api.PluralLabel{One: "NAT gateways in VPC", Other: "NAT gateways in VPC"}},
+		{Attribute: "aws.nat-gateway.availability-mode", Label: discovery_kit_api.PluralLabel{One: "NAT gateway availability mode", Other: "NAT gateway availability modes"}},
 	}
 }
 

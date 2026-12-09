@@ -27,7 +27,7 @@ func getEcsTaskNetworkDnsDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_dns", ecsTaskTargetId),
 		Label:       "Block DNS",
-		Description: "Block access to DNS servers",
+		Description: "Block access to DNS servers.",
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Name:         "duration",
@@ -40,8 +40,8 @@ func getEcsTaskNetworkDnsDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "dnsPort",
-				Label:        "DNS Port",
-				Description:  new("Port number used for DNS queries (typically 53)"),
+				Label:        "DNS port",
+				Description:  new("Port number used for DNS queries (typically 53)."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("53"),
 				Required:     new(true),

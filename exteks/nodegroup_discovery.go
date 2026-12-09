@@ -53,7 +53,7 @@ func (d *eksNodegroupDiscovery) DescribeTarget() discovery_kit_api.TargetDescrip
 	return discovery_kit_api.TargetDescription{
 		Id:       nodegroupTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "EKS node group", Other: "EKS node groups"},
-		Category: new("cloud"),
+		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(eksNodegroupIcon),
 		Table: discovery_kit_api.Table{
@@ -87,7 +87,7 @@ func (d *eksNodegroupDiscovery) DescribeAttributes() []discovery_kit_api.Attribu
 		{Attribute: "aws.eks.nodegroup.update-config.max-unavailable", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group max-unavailable", Other: "AWS EKS node group max-unavailable"}},
 		{Attribute: "aws.eks.nodegroup.update-config.max-unavailable-percentage", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group max-unavailable percentage", Other: "AWS EKS node group max-unavailable percentages"}},
 		{Attribute: "aws.eks.nodegroup.taints", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group taint", Other: "AWS EKS node group taints"}},
-		{Attribute: "aws.eks.nodegroup.launch-template.id", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group launch template id", Other: "AWS EKS node group launch template ids"}},
+		{Attribute: "aws.eks.nodegroup.launch-template.id", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group launch template ID", Other: "AWS EKS node group launch template IDs"}},
 		{Attribute: "aws.eks.nodegroup.launch-template.version", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group launch template version", Other: "AWS EKS node group launch template versions"}},
 		{Attribute: "aws.eks.nodegroup.autoscaling-groups", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group underlying Auto Scaling group", Other: "AWS EKS node group underlying Auto Scaling groups"}},
 		{Attribute: "aws.eks.nodegroup.status", Label: discovery_kit_api.PluralLabel{One: "AWS EKS node group status", Other: "AWS EKS node group status"}},
