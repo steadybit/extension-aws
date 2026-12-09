@@ -50,7 +50,7 @@ func getEcsTaskNetworkLossDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "ip",
-				Label:        "IP Address/CIDR",
+				Label:        "IP address/CIDR",
 				Description:  new("Restrict to which IP addresses or blocks the traffic is affected."),
 				Type:         action_kit_api.ActionParameterTypeStringArray,
 				DefaultValue: new(""),

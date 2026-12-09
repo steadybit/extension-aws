@@ -365,7 +365,7 @@ If only the action of Stopping the task in ECS is sufficient, then you need to a
   ]
 }
 ```
-If you want to perform the stress CPU/memory/io or fill disk attacks on ECS Tasks you need to include the following permission as well, and then you can proceed with the installation of the **SSM Agent which is needed to run these actions**❗️.
+If you want to perform the stress CPU/memory/io or fill disk attacks on ECS tasks you need to include the following permission as well, and then you can proceed with the installation of the **SSM Agent which is needed to run these actions**❗️.
 
 ```
 
@@ -660,7 +660,7 @@ Steps:
 </details>
 
 <details>
-    <summary>Authenticate when running as ECS Task</summary>
+    <summary>Authenticate when running as ECS task</summary>
 
 The `taskRoleArn` of your task definition needs to have the required permissions mentioned [here](#ecs-permissions). Make sure, that the
 role can be assumed by ECS and provide a

@@ -48,8 +48,8 @@ var (
 	_ action_kit_sdk.ActionWithStop[TaskSsmActionState]   = (*ecsTaskSsmAction)(nil)
 	_ action_kit_sdk.ActionWithStatus[TaskSsmActionState] = (*ecsTaskSsmAction)(nil)
 
-	errorManagedInstanceNotFound  = errors.New("managed instance for ECS Task not found")
-	errorManagedInstanceAmbiguous = errors.New("found multiple managed instances for ECS Task")
+	errorManagedInstanceNotFound  = errors.New("managed instance for ECS task not found")
+	errorManagedInstanceAmbiguous = errors.New("found multiple managed instances for ECS task")
 	maxWaitForOutput              = 10 * time.Second
 )
 
@@ -191,11 +191,11 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 	if err == nil {
 		e.startHeartbeat(state)
 		state.CommandId = *output.Command.CommandId
-		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS Task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
+		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
 	} else {
 		result.Error = &action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("Failed to start %s on ECS Task %s", e.description.Label, state.TaskArn),
-			Detail: new(fmt.Sprintf("Sending SSM command on ECS Task %s failed. Using document %s(%s) and parameters %+v: %s", state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters, err.Error())),
+			Title:  fmt.Sprintf("Failed to start %s on ECS task %s", e.description.Label, state.TaskArn),
+			Detail: new(fmt.Sprintf("Sending SSM command on ECS task %s failed. Using document %s(%s) and parameters %+v: %s", state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters, err.Error())),
 		}
 	}
 
@@ -255,7 +255,7 @@ func (e *ecsTaskSsmAction) Stop(ctx context.Context, state *TaskSsmActionState) 
 	}
 
 	result := &action_kit_api.StopResult{
-		Messages: utils.AppendInfof(nil, "Cancelling SSM command (%s) for %s on ECS Task %s", state.CommandId, e.description.Label, state.TaskArn),
+		Messages: utils.AppendInfof(nil, "Cancelling SSM command (%s) for %s on ECS task %s", state.CommandId, e.description.Label, state.TaskArn),
 	}
 
 	if _, err := client.CancelCommand(ctx, &ssm.CancelCommandInput{CommandId: &state.CommandId, InstanceIds: []string{state.ManagedInstanceId}}); err != nil {
@@ -295,7 +295,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 	var resultError *action_kit_api.ActionKitError
 	if output.Status != types.CommandInvocationStatusSuccess {
 		resultError = &action_kit_api.ActionKitError{
-			Title: fmt.Sprintf("Ended SSM command %s on ECS Task %s with status %s", e.description.Label, state.TaskArn, status),
+			Title: fmt.Sprintf("Ended SSM command %s on ECS task %s with status %s", e.description.Label, state.TaskArn, status),
 		}
 		if stepOutput != nil && stepOutput.StandardOutputContent != nil {
 			if strings.Contains(*stepOutput.StandardOutputContent, "Another stress-ng command is running, exiting...") {
@@ -341,7 +341,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 	go func(parameters map[string][]string, ctx context.Context, cancel func()) {
 		client, err := e.clientProvider(state.Account, state.Region, state.DiscoveredByRole)
 		if err != nil {
-			log.Warn().Err(err).Msgf("Failed to create heartbeat client for ECS Task %s", state.TaskArn)
+			log.Warn().Err(err).Msgf("Failed to create heartbeat client for ECS task %s", state.TaskArn)
 			return
 		}
 
@@ -352,13 +352,13 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 		for {
 			select {
 			case <-ctx.Done():
-				log.Info().Msgf("Heartbeat stopped on ECS Task %s", state.TaskArn)
+				log.Info().Msgf("Heartbeat stopped on ECS task %s", state.TaskArn)
 				return
 			case <-ticker.C:
-				log.Info().Msgf("Sending heartbeat to ECS Task %s", state.TaskArn)
+				log.Info().Msgf("Sending heartbeat to ECS task %s", state.TaskArn)
 
 				if err := (*e.ssmCommandInvocation.updateHeartbeatParameters)(parameters); err != nil {
-					log.Warn().Err(err).Msgf("Failed to update heartbeat parameters for ECS Task %s", state.TaskArn)
+					log.Warn().Err(err).Msgf("Failed to update heartbeat parameters for ECS task %s", state.TaskArn)
 					return
 				}
 				_, err = client.SendCommand(ctx, &ssm.SendCommandInput{
@@ -370,7 +370,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 					TimeoutSeconds:  new(int32(30)),
 				})
 				if err != nil {
-					log.Warn().Err(err).Msgf("Failed to send heartbeat command to ECS Task %s", state.TaskArn)
+					log.Warn().Err(err).Msgf("Failed to send heartbeat command to ECS task %s", state.TaskArn)
 				}
 			}
 		}

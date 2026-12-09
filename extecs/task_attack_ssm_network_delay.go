@@ -59,7 +59,7 @@ func getEcsTaskNetworkDelayDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "ip",
-				Label:        "IP Address/CIDR",
+				Label:        "IP address/CIDR",
 				Description:  new("Restrict to which IP addresses, CIDR blocks or domain names the traffic is affected."),
 				Type:         action_kit_api.ActionParameterTypeStringArray,
 				DefaultValue: new(""),
