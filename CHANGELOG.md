@@ -16,6 +16,7 @@
 - chore: spell AWS service names in the discovery permission hints
 - chore: stop passing the unused token to ghcr-cleanup (#1074)
 - fix: a failed rollback of the blackhole attack and an unknown EC2 state action are reported as errors; FIS experiment titles show account and region; discovery reports an error when every account fails
+- fix: targets no longer disappear while the extension runs its first discovery after a restart. Until that discovery has finished, the extension tells the agent that it is not ready yet instead of reporting no targets, and the agent keeps the targets it already had. Needs [agent 2.5.1](https://changelog.steadybit.com/#agent-2.5.1) or later.
 
 ## v2.5.1
 
