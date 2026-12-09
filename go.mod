@@ -7,31 +7,31 @@ go 1.26.0
 
 require (
 	github.com/KimMachineGun/automemlimit v1.0.2
-	github.com/aws/aws-sdk-go-v2 v1.48.2
-	github.com/aws/aws-sdk-go-v2/config v1.33.23
-	github.com/aws/aws-sdk-go-v2/credentials v1.21.5
-	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.11
-	github.com/aws/aws-sdk-go-v2/service/apigateway v1.53.2
-	github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.46.11
-	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.51.14
-	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.82.2
-	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.74.3
-	github.com/aws/aws-sdk-go-v2/service/ec2 v1.350.2
-	github.com/aws/aws-sdk-go-v2/service/ecs v1.106.2
-	github.com/aws/aws-sdk-go-v2/service/eks v1.105.8
-	github.com/aws/aws-sdk-go-v2/service/elasticache v1.66.2
-	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.65.2
-	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.55.13
-	github.com/aws/aws-sdk-go-v2/service/fis v1.46.14
-	github.com/aws/aws-sdk-go-v2/service/kafka v1.66.2
-	github.com/aws/aws-sdk-go-v2/service/lambda v1.118.2
-	github.com/aws/aws-sdk-go-v2/service/mq v1.45.14
-	github.com/aws/aws-sdk-go-v2/service/rds v1.135.0
-	github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.42.2
-	github.com/aws/aws-sdk-go-v2/service/sqs v1.53.2
-	github.com/aws/aws-sdk-go-v2/service/ssm v1.84.2
-	github.com/aws/aws-sdk-go-v2/service/sts v1.53.2
-	github.com/aws/smithy-go v1.28.11
+	github.com/aws/aws-sdk-go-v2 v1.49.0
+	github.com/aws/aws-sdk-go-v2/config v1.33.26
+	github.com/aws/aws-sdk-go-v2/credentials v1.21.7
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.12
+	github.com/aws/aws-sdk-go-v2/service/apigateway v1.53.3
+	github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.46.12
+	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.51.15
+	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.82.3
+	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.74.4
+	github.com/aws/aws-sdk-go-v2/service/ec2 v1.352.0
+	github.com/aws/aws-sdk-go-v2/service/ecs v1.106.3
+	github.com/aws/aws-sdk-go-v2/service/eks v1.106.0
+	github.com/aws/aws-sdk-go-v2/service/elasticache v1.66.3
+	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.65.3
+	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.55.14
+	github.com/aws/aws-sdk-go-v2/service/fis v1.46.15
+	github.com/aws/aws-sdk-go-v2/service/kafka v1.66.3
+	github.com/aws/aws-sdk-go-v2/service/lambda v1.118.3
+	github.com/aws/aws-sdk-go-v2/service/mq v1.45.15
+	github.com/aws/aws-sdk-go-v2/service/rds v1.136.0
+	github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.42.3
+	github.com/aws/aws-sdk-go-v2/service/sqs v1.53.3
+	github.com/aws/aws-sdk-go-v2/service/ssm v1.84.3
+	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
+	github.com/aws/smithy-go v1.28.13
 	github.com/google/uuid v1.6.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/rs/zerolog v1.35.1
@@ -57,15 +57,15 @@ require (
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/apapsch/go-jsonmerge/v2 v2.0.0 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.29 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.14 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.14 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.14 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.15 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.14 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.14 // indirect
-	github.com/aws/aws-sdk-go-v2/service/signin v1.14.2 // indirect
-	github.com/aws/aws-sdk-go-v2/service/sso v1.39.7 // indirect
-	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.7 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.15 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.14.3 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sso v1.39.8 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.8 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
