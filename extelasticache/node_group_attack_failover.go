@@ -33,7 +33,7 @@ func (f elasticacheNodeGroupFailoverAttack) Describe() action_kit_api.ActionDesc
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.failover", elasticacheNodeGroupTargetId),
 		Label:       "Trigger failover",
-		Description: "Triggers nodegroup failover by promoting a replica node to primary.",
+		Description: "Triggers node group failover by promoting a replica node to primary.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(elasticacheIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -75,12 +75,12 @@ func (f elasticacheNodeGroupFailoverAttack) Start(ctx context.Context, state *El
 	}
 	_, err = client.TestFailover(ctx, &input)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to failover ElastiCache nodegroup", err)
+		return nil, extension_kit.ToError("Failed to fail over ElastiCache node group", err)
 	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("ElastiCache replication group %s for nodegroup %s failover triggered", state.ReplicationGroupID, state.NodeGroupID),
+			Message: fmt.Sprintf("ElastiCache replication group %s for node group %s failover triggered", state.ReplicationGroupID, state.NodeGroupID),
 		}},
 	}, nil
 
