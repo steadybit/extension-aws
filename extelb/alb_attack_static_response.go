@@ -164,7 +164,7 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:        "conditionHostHeader",
 				Label:       "Host header",
-				Description: new("The host names. The maximum size of each name is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of the strings matches the host name. Max 5 values allowed."),
+				Description: new("The hostnames. The maximum size of each name is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of the strings matches the host name. Max 5 values allowed."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Required:    new(false),
 			},
