@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: the Lambda "Fill diskspace" action is now called "Fill disk", like the other fill disk actions; the ElastiCache target type is called "ElastiCache node group"
 - fix: wording of the ECS percentage parameter descriptions; "Trigger EKS node group terminate instance" said "nodegroup"
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
