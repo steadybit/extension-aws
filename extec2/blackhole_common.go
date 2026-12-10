@@ -67,7 +67,7 @@ func prepareBlackhole(ctx context.Context, state *BlackholeState, request action
 	}
 
 	if agentAwsAccountId == "" {
-		return nil, extension_kit.ExtensionError{Title: "Could not get AWS account of the agent", Detail: new("Attack is disabled to prevent an agent lockout. Please check https://github.com/steadybit/extension-aws#agent-lockout---requirements")}
+		return nil, extension_kit.ExtensionError{Title: "Could not get AWS account of the agent", Detail: new("Attack is disabled to prevent an agent lockout. See https://github.com/steadybit/extension-aws#agent-lockout---requirements")}
 	}
 
 	if targetAccount == agentAwsAccountId {
