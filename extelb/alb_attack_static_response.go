@@ -192,7 +192,7 @@ func (e *albStaticResponseAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:        "conditionQueryString",
 				Label:       "Query string",
-				Description: new("The key/value pairs or values to find in the query string. The maximum size of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, you must escape these characters in values using a '\\' character. If you specify multiple key/value pairs or values, the condition is satisfied if one of them is found in the query string. Max 5 values allowed."),
+				Description: new("The key/value pairs or values to find in the query string. The maximum size of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal \"*\" or \"?\" character in a query string, you must escape these characters in values using a \"\\\" character. If you specify multiple key/value pairs or values, the condition is satisfied if one of them is found in the query string. Max 5 values allowed."),
 				Type:        action_kit_api.ActionParameterTypeKeyValue,
 				Required:    new(false),
 			},
@@ -233,7 +233,7 @@ func (e *albStaticResponseAction) Prepare(ctx context.Context, state *AlbStaticR
 		LoadBalancerArn: &state.LoadbalancerArn,
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to fetch listeners for alb '%s'", state.LoadbalancerArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to fetch listeners for alb \"%s\"", state.LoadbalancerArn), err)
 	}
 	for _, listener := range describeListenersResult.Listeners {
 		if *listener.Port == listenerPort {
@@ -242,7 +242,7 @@ func (e *albStaticResponseAction) Prepare(ctx context.Context, state *AlbStaticR
 		}
 	}
 	if state.ListenerArn == "" {
-		return nil, extension_kit.ToError(fmt.Sprintf("Listener with port %d not found for alb '%s'", listenerPort, state.LoadbalancerArn), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Listener with port %d not found for alb \"%s\"", listenerPort, state.LoadbalancerArn), nil)
 	}
 
 	state.ResponseStatusCode = extutil.ToInt(request.Config["responseStatusCode"])
@@ -390,7 +390,7 @@ func (e *albStaticResponseAction) Start(ctx context.Context, state *AlbStaticRes
 		Tags: ruleTags(state),
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to add rule to listener '%s'", state.ListenerArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to add rule to listener \"%s\"", state.ListenerArn), err)
 	}
 	log.Info().Msgf("Created rule '%s'.", *createRuleResponse.Rules[0].RuleArn)
 
@@ -404,7 +404,7 @@ func reprioritizeIfNecessary(ctx context.Context, client *albStaticResponseApi, 
 		ListenerArn: &state.ListenerArn,
 	})
 	if err != nil {
-		return extension_kit.ToError(fmt.Sprintf("Failed to fetch listener rules for '%s'", state.ListenerArn), err)
+		return extension_kit.ToError(fmt.Sprintf("Failed to fetch listener rules for \"%s\"", state.ListenerArn), err)
 	}
 
 	repriorityPairs := getNewPriorityPairs(describeRulesResult)
@@ -420,7 +420,7 @@ func reprioritizeIfNecessary(ctx context.Context, client *albStaticResponseApi, 
 				},
 			})
 			if err != nil {
-				return extension_kit.ToError(fmt.Sprintf("Failed to add tags to rule '%s'", *rule.RuleArn), err)
+				return extension_kit.ToError(fmt.Sprintf("Failed to add tags to rule \"%s\"", *rule.RuleArn), err)
 			}
 		}
 		log.Info().Msgf("Add steadybit tags for %d rules of listener '%s'.", len(repriorityPairs), state.ListenerArn)
@@ -512,7 +512,7 @@ func deleteRuleCreatedBySteadybit(ctx context.Context, client *albStaticResponse
 					RuleArn: rule.RuleArn,
 				})
 				if err != nil {
-					return extension_kit.ToError(fmt.Sprintf("Failed to delete rule '%s'", *rule.RuleArn), err)
+					return extension_kit.ToError(fmt.Sprintf("Failed to delete rule \"%s\"", *rule.RuleArn), err)
 				}
 				log.Info().Msgf("Deleted rule '%s'.", *rule.RuleArn)
 			}
@@ -551,7 +551,7 @@ func restoreOldPriorities(ctx context.Context, client *albStaticResponseApi, sta
 						if *tag.Key == steadybitReprioritized && *tag.Value == state.TargetExecutionId.String() {
 							currentPrio, err := strconv.Atoi(*rule.Priority)
 							if err != nil {
-								return extension_kit.ToError(fmt.Sprintf("Failed to parse priority '%s'", *rule.Priority), err)
+								return extension_kit.ToError(fmt.Sprintf("Failed to parse priority \"%s\"", *rule.Priority), err)
 							}
 							restorePriorities = append(restorePriorities, types.RulePriorityPair{
 								Priority: new(int32(currentPrio - 1)),
@@ -571,7 +571,7 @@ func restoreOldPriorities(ctx context.Context, client *albStaticResponseApi, sta
 				TagKeys:      []string{steadybitReprioritized},
 			})
 			if err != nil {
-				return extension_kit.ToError(fmt.Sprintf("Failed to remove tags for rule '%s'", *rule.RuleArn), err)
+				return extension_kit.ToError(fmt.Sprintf("Failed to remove tags for rule \"%s\"", *rule.RuleArn), err)
 			}
 		}
 		log.Info().Msgf("Deleted steadybit tags from %d rules of listener '%s'.", len(restorePriorities), state.ListenerArn)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: texts quote values and labels with double quotes instead of single quotes
 - fix: prefill query labels name what the query is filled with, without a leading "By" (e.g. "Prefill query with: Table name")
 - fix: trigger action labels read in natural word order and name their service: "Trigger EKS node group instance termination", "Trigger ElastiCache failover", "Trigger MSK broker reboot", "Trigger DB cluster failover"
 - fix: the Lambda "Fill diskspace" action is now called "Fill disk", like the other fill disk actions; the ElastiCache target type is called "ElastiCache node group"

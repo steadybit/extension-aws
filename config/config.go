@@ -66,7 +66,7 @@ func verifyAssumeRolesAdvanced() error {
 			for _, region := range role.Regions {
 				_, roleAndRegionAlreadyConfigured := existingRoles[role.RoleArn+"/"+region]
 				if roleAndRegionAlreadyConfigured {
-					return fmt.Errorf("you have configured the same role-arn for the same region twice. (arn: '%s', region: '%s')", role.RoleArn, region)
+					return fmt.Errorf("you have configured the same role-arn for the same region twice. (arn: \"%s\", region: \"%s\")", role.RoleArn, region)
 				} else {
 					existingRoles[role.RoleArn+"/"+region] = true
 				}
@@ -74,7 +74,7 @@ func verifyAssumeRolesAdvanced() error {
 				_, accountAndRegionAlreadyConfigured := existingAccount[account+"/"+region]
 				if accountAndRegionAlreadyConfigured {
 					if role.TagFilters == nil {
-						return fmt.Errorf("you have configured multiple role-arn for the same account '%s'. you need to set up tag filters to separate the discovered targets by each role", account)
+						return fmt.Errorf("you have configured multiple role-arn for the same account \"%s\". you need to set up tag filters to separate the discovered targets by each role", account)
 					}
 				} else {
 					existingAccount[account+"/"+region] = true

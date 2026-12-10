@@ -89,7 +89,7 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 		Tasks:   []string{state.TaskArn},
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ECS task '%s'", state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ECS task \"%s\"", state.TaskArn), err)
 	}
 
 	if len(describeTaskResult.Tasks) == 1 && aws.ToString(describeTaskResult.Tasks[0].LastStatus) != "RUNNING" {
@@ -107,7 +107,7 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 		Task:    &state.TaskArn,
 	})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop ECS task '%s'", state.TaskArn), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop ECS task \"%s\"", state.TaskArn), err)
 	}
 
 	return nil, nil

@@ -285,7 +285,7 @@ func TestEc2InstanceStateAction_UnknownAction(t *testing.T) {
 	})
 
 	// Then
-	assert.ErrorContains(t, err, "Unknown state change attack 'unsupported' for instance 'dev-worker-1'")
+	assert.ErrorContains(t, err, "Unknown state change attack \"unsupported\" for instance \"dev-worker-1\"")
 	assert.Nil(t, result)
 
 	api.AssertExpectations(t)
