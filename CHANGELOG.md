@@ -7,7 +7,7 @@
 - fix: prefill query labels name what the query is filled with, without a leading "By" (e.g. "Prefill query with: Table name")
 - fix: trigger action labels read in natural word order and name their service: "Trigger EKS node group instance termination", "Trigger ElastiCache failover", "Trigger MSK broker reboot", "Trigger DB cluster failover"
 - fix: the Lambda "Fill diskspace" action is now called "Fill disk", like the other fill disk actions; the ElastiCache target type is called "ElastiCache node group"
-- fix: wording of the ECS percentage parameter descriptions; "Trigger EKS node group terminate instance" said "nodegroup"
+- fix: wording of the ECS percentage parameter descriptions
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v2.5.2
