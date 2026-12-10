@@ -44,7 +44,7 @@ func getEcsTaskStressIoDescription() action_kit_api.ActionDescription {
 			{
 				Name:         "percent",
 				Label:        "Disk space percentage",
-				Description:  new("How many the percent of the available file system space shall be used by each worker?"),
+				Description:  new("What percentage of the available file system space should each worker use?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("100"),
 				Required:     new(true),

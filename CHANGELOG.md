@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: wording of the ECS percentage parameter descriptions; "Trigger EKS node group terminate instance" said "nodegroup"
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v2.5.2
