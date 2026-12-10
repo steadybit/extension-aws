@@ -32,7 +32,7 @@ func (f elasticacheNodeGroupFailoverAttack) NewEmptyState() ElasticacheClusterAt
 func (f elasticacheNodeGroupFailoverAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.failover", elasticacheNodeGroupTargetId),
-		Label:       "Trigger failover",
+		Label:       "Trigger ElastiCache failover",
 		Description: "Triggers node group failover by promoting a replica node to primary.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(elasticacheIcon),
