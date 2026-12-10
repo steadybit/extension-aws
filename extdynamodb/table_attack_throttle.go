@@ -58,7 +58,7 @@ func (a *tableThrottleAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: tableTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By table name",
+					Label:       "Table name",
 					Description: new("Find DynamoDB table by name"),
 					Query:       "aws.dynamodb.table.name=\"\"",
 				},

@@ -68,7 +68,7 @@ func (a *eksNodegroupTerminateInstancesAttack) Describe() action_kit_api.ActionD
 			TargetType: nodegroupTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By cluster name and node group name",
+					Label:       "Cluster and node group name",
 					Description: new("Find node group by cluster name and node group name"),
 					Query:       "aws.eks.cluster.name=\"\" and aws.eks.nodegroup.name=\"\"",
 				},

@@ -41,12 +41,12 @@ func (a brokerRebootAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: brokerTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By broker ID",
+					Label:       "Broker ID",
 					Description: new("Find Amazon MQ broker by ID"),
 					Query:       "aws.mq.broker.id=\"\"",
 				},
 				{
-					Label:       "By broker name",
+					Label:       "Broker name",
 					Description: new("Find Amazon MQ broker by name"),
 					Query:       "aws.mq.broker.name=\"\"",
 				},

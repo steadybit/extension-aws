@@ -46,7 +46,7 @@ func (a *ruleDisableAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: ruleTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By rule name and event bus",
+					Label:       "Event bus and rule name",
 					Description: new("Find rule by event bus name and rule name"),
 					Query:       "aws.eventbridge.rule.bus.name=\"\" and aws.eventbridge.rule.name=\"\"",
 				},
