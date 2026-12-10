@@ -48,7 +48,7 @@ func (a *queueVisibilityTimeoutAttack) Describe() action_kit_api.ActionDescripti
 			TargetType: queueTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By queue name",
+					Label:       "Queue name",
 					Description: new("Find SQS queue by name"),
 					Query:       "aws.sqs.queue.name=\"\"",
 				},

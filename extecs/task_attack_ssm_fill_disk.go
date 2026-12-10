@@ -43,7 +43,7 @@ func getEcsTaskFillDiskDescription() action_kit_api.ActionDescription {
 			{
 				Name:         "percent",
 				Label:        "Fill percentage",
-				Description:  new("How many the percent of the allocated disk space dependent on the total available size shall be filled?"),
+				Description:  new("What percentage of the total available disk space should be filled?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("100"),
 				Required:     new(true),

@@ -59,7 +59,7 @@ our [Reliability Hub](https://hub.steadybit.com/extension/com.steadybit.extensio
 | `STEADYBIT_EXTENSION_DISCOVERY_DISABLED_VPC`                    | `aws.discovery.disabled.vpc`                    | Disable VPC-Discovery and all related definitions                                                                                                             | no       | false                                                                                                                                         |
 | `STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ZONE`                   | `aws.discovery.disabled.zone`                   | Disable Zone-Discovery and all related definitions                                                                                                            | no       | false                                                                                                                                         |
 | `STEADYBIT_EXTENSION_DISCOVERY_INTERVAL_ZONE`                   |                                                 | Discovery-Interval in seconds                                                                                                                                 | no       | 300                                                                                                                                           |
-| `STEADYBIT_EXTENSION_ENRICH_EC2_DATA_FOR_TARGET_TYPES`          |                                                 | These target types will be enriched with EC2 data. They must have the attribute specified by 'STEADYBIT_EXTENSION_ENRICH_EC2_DATA_MATCHER_ATTRIBUTE' for this | no       | com.steadybit.extension_jvm.jvm-instance,com.steadybit.extension_container.container,com.steadybit.extension_kubernetes.kubernetes-deployment |
+| `STEADYBIT_EXTENSION_ENRICH_EC2_DATA_FOR_TARGET_TYPES`          |                                                 | These target types will be enriched with EC2 data. They must have the attribute specified by "STEADYBIT_EXTENSION_ENRICH_EC2_DATA_MATCHER_ATTRIBUTE" for this | no       | com.steadybit.extension_jvm.jvm-instance,com.steadybit.extension_container.container,com.steadybit.extension_kubernetes.kubernetes-deployment |
 | `STEADYBIT_EXTENSION_ENRICH_EC2_DATA_MATCHER_ATTRIBUTE`         |                                                 | Targets for EC2 Data enrichment will be matched by this attribute.                                                                                            | no       | host.hostname                                                                                                                                 |
 | `STEADYBIT_EXTENSION_DISCOVERY_ATTRIBUTES_EXCLUDES_APIGATEWAY`  | `aws.discovery.attributes.excludes.apigateway`  | List of API Gateway Target Attributes which will be excluded during discovery. Checked by key equality and supporting trailing "*"                            | no       |                                                                                                                                               |
 | `STEADYBIT_EXTENSION_DISCOVERY_ATTRIBUTES_EXCLUDES_ASG`         | `aws.discovery.attributes.excludes.asg`         | List of Auto Scaling group Target Attributes which will be excluded during discovery. Checked by key equality and supporting trailing "*"                     | no       |                                                                                                                                               |
@@ -912,7 +912,7 @@ helm upgrade steadybit-extension-aws \
 
 ### Linux package
 
-Please use
+Use
 our [agent-linux.sh script](https://docs.steadybit.com/install-and-configure/install-agent/install-on-linux-hosts)
 to install the extension on your Linux machine. The script will download the latest version of the extension and install
 it using the package manager.
@@ -921,7 +921,7 @@ After installing, configure the extension by editing `/etc/steadybit/extension-a
 
 ## Extension registration
 
-Make sure that the extension is registered with the agent. In most cases this is done automatically. Please refer to
+Make sure that the extension is registered with the agent. In most cases this is done automatically. See
 the [documentation](https://docs.steadybit.com/install-and-configure/install-agent/extension-registration) for more
 information about extension registration and how to verify.
 

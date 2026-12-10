@@ -53,7 +53,7 @@ func (r *elasticacheReplicationGroupDiscovery) Describe() discovery_kit_api.Disc
 func (r *elasticacheReplicationGroupDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       elasticacheNodeGroupTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "ElastiCache", Other: "ElastiCaches"},
+		Label:    discovery_kit_api.PluralLabel{One: "ElastiCache node group", Other: "ElastiCache node groups"},
 		Category: new("Cloud"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(elasticacheIcon),

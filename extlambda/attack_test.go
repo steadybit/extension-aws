@@ -48,7 +48,7 @@ func TestLambdaAction_Prepare(t *testing.T) {
 				"aws.account": {"123456789012"},
 				"aws.region":  {"us-west-1"},
 			},
-			wantedError: extension_kit.ExtensionError{Title: "Target is missing the 'aws.lambda.failure-injection-param' attribute", Detail: new("Did you wrap the Lambda function with https://github.com/steadybit/failure-lambda?")},
+			wantedError: extension_kit.ExtensionError{Title: "Target is missing the \"aws.lambda.failure-injection-param\" attribute", Detail: new("Did you wrap the Lambda function with https://github.com/steadybit/failure-lambda?")},
 		},
 	}
 

@@ -45,7 +45,7 @@ func (a *asgSuspendProcessesAttack) Describe() action_kit_api.ActionDescription 
 			TargetType: asgTargetId,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By Auto Scaling group name",
+					Label:       "Auto Scaling group name",
 					Description: new("Find Auto Scaling group by name"),
 					Query:       "aws.asg.name=\"\"",
 				},

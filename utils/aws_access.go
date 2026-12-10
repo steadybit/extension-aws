@@ -112,9 +112,9 @@ func GetAwsAccess(accountNumber string, region string, assumedRole *string) (*Aw
 		return &account, nil
 	}
 	if assumedRole != nil {
-		return nil, fmt.Errorf("AWS Config for account '%s' and region '%s' and role '%s' not found", accountNumber, region, aws.ToString(assumedRole))
+		return nil, fmt.Errorf("AWS Config for account \"%s\" and region \"%s\" and role \"%s\" not found", accountNumber, region, aws.ToString(assumedRole))
 	} else {
-		return nil, fmt.Errorf("AWS Config for account '%s' and region '%s' not found", accountNumber, region)
+		return nil, fmt.Errorf("AWS Config for account \"%s\" and region \"%s\" not found", accountNumber, region)
 	}
 }
 

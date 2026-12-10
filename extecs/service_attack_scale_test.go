@@ -188,7 +188,7 @@ func TestEcsServiceScaleActionForwardsError(t *testing.T) {
 	})
 
 	// Then
-	assert.ErrorContains(t, err, "Failed to scale ECS service 'my-service-name'")
+	assert.ErrorContains(t, err, "Failed to scale ECS service \"my-service-name\"")
 	assert.Nil(t, result)
 
 	api.AssertExpectations(t)

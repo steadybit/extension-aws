@@ -67,7 +67,7 @@ func (a *lambdaAction) NewEmptyState() LambdaActionState {
 func (a *lambdaAction) Prepare(_ context.Context, state *LambdaActionState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	failureInjectionParam := request.Target.Attributes["aws.lambda.failure-injection-param"]
 	if len(failureInjectionParam) == 0 {
-		return nil, extension_kit.ExtensionError{Title: "Target is missing the 'aws.lambda.failure-injection-param' attribute", Detail: new("Did you wrap the Lambda function with https://github.com/steadybit/failure-lambda?")}
+		return nil, extension_kit.ExtensionError{Title: "Target is missing the \"aws.lambda.failure-injection-param\" attribute", Detail: new("Did you wrap the Lambda function with https://github.com/steadybit/failure-lambda?")}
 	}
 
 	config, err := a.configProvider(request)

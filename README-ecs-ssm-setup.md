@@ -9,7 +9,7 @@ Furthermore, network attacks and the stop process attack require the task to set
 
 This setup is the same as you would use for [AWS FIS on ECS tasks](https://docs.aws.amazon.com/fis/latest/userguide/ecs-task-actions.html).
 
-Please note that the SSM agent is not supported on Windows containers or Tasks with the ECS's `execute command` feature enabled.
+The SSM agent is not supported on Windows containers or on tasks with the ECS's `execute command` feature enabled.
 
 Also make sure the extension is granted the [necessary permissions](./README.md#ecs-permissions).
 

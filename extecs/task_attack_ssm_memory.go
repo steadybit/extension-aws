@@ -48,7 +48,7 @@ func getEcsTaskStressMemoryDescription() action_kit_api.ActionDescription {
 			{
 				Name:         "percent",
 				Label:        "Memory percentage",
-				Description:  new("How many the percent of the available virtual memory shall be used?"),
+				Description:  new("What percentage of the available virtual memory should be used?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("100"),
 				Required:     new(true),

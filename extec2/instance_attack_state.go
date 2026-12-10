@@ -155,11 +155,11 @@ func (e *ec2InstanceStateAction) Start(ctx context.Context, state *InstanceState
 		}
 		_, err = client.StartInstances(ctx, &in)
 	} else {
-		return nil, extension_kit.ToError(fmt.Sprintf("Unknown state change attack '%s' for instance '%s'", state.Action, state.InstanceId), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Unknown state change attack \"%s\" for instance \"%s\"", state.Action, state.InstanceId), nil)
 	}
 
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute state change attack '%s' on instance '%s'", state.Action, state.InstanceId), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute state change attack \"%s\" on instance \"%s\"", state.Action, state.InstanceId), err)
 	}
 
 	return nil, nil

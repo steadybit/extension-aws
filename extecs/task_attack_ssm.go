@@ -161,7 +161,7 @@ func (e *ecsTaskSsmAction) Prepare(ctx context.Context, state *TaskSsmActionStat
 			if slices.Contains(request.Target.Attributes["aws-ecs.task.enable-execute-command"], "true") {
 				prepareErr.Detail = new("The task has the enable-execute-command set, this may prevent the amazon-ssm-agent from running.")
 			} else {
-				prepareErr.Detail = new("Please make sure that the 'amazon-ssm-agent' is added to the task definition and running.")
+				prepareErr.Detail = new("Make sure that the \"amazon-ssm-agent\" is added to the task definition and running.")
 			}
 		}
 		return nil, prepareErr

@@ -56,12 +56,12 @@ func (a *apigatewayThrottleAttack) Describe() action_kit_api.ActionDescription {
 			TargetType: apigatewayTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "By API ID and stage (REST)",
+					Label:       "API ID and stage (REST)",
 					Description: new("Find REST API stage by API ID and stage name"),
 					Query:       "aws.apigateway.api.protocol-type=\"REST\" and aws.apigateway.api.id=\"\" and aws.apigateway.name=\"\"",
 				},
 				{
-					Label:       "By API ID and stage (HTTP)",
+					Label:       "API ID and stage (HTTP)",
 					Description: new("Find HTTP API stage by API ID and stage name"),
 					Query:       "aws.apigateway.api.protocol-type=\"HTTP\" and aws.apigateway.api.id=\"\" and aws.apigateway.name=\"\"",
 				},

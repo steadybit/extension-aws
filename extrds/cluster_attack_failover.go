@@ -31,7 +31,7 @@ func (f rdsClusterFailoverAttack) NewEmptyState() RdsClusterAttackState {
 func (f rdsClusterFailoverAttack) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.failover", rdsClusterTargetId),
-		Label:       "Trigger failover DB cluster",
+		Label:       "Trigger DB cluster failover",
 		Description: "Triggers DB cluster failover by promoting a standby instance to primary.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(rdsIcon),
