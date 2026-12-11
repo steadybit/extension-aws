@@ -50,11 +50,12 @@ func (d *brokerDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *brokerDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       brokerTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "Amazon MQ broker", Other: "Amazon MQ brokers"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(mqIcon),
+		Id:         brokerTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS MQ broker", Other: "AWS MQ brokers"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "MQ broker", Other: "MQ brokers"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(mqIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

@@ -58,11 +58,12 @@ func (d *apigatewayDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 
 func (d *apigatewayDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       apigatewayTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "API Gateway", Other: "API Gateways"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(apiGatewayIcon),
+		Id:         apigatewayTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS API Gateway", Other: "AWS API Gateways"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "API Gateway", Other: "API Gateways"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(apiGatewayIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

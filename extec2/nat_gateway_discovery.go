@@ -50,11 +50,12 @@ func (d *natGatewayDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 
 func (d *natGatewayDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       natGatewayTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "NAT gateway", Other: "NAT gateways"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(natGatewayIcon),
+		Id:         natGatewayTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS NAT gateway", Other: "AWS NAT gateways"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "NAT gateway", Other: "NAT gateways"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(natGatewayIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

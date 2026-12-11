@@ -48,11 +48,12 @@ func (r *rdsClusterDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 
 func (r *rdsClusterDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       rdsClusterTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "RDS cluster", Other: "RDS clusters"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(rdsIcon),
+		Id:         rdsClusterTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS RDS cluster", Other: "AWS RDS clusters"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "RDS cluster", Other: "RDS clusters"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(rdsIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

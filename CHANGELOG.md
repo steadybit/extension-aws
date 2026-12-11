@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: target types are in the category "Cloud (AWS)" instead of "Cloud", and every target type label starts with "AWS" ("AWS EC2 instances", "AWS Lambda functions", "AWS MQ brokers"). The new short label ("EC2 instances") is shown where the category already names AWS, e.g. in the Explorer.
 - fix: hints and error details state the fact or the next step directly, without "please"
 - fix: texts quote values and labels with double quotes instead of single quotes
 - fix: prefill query labels name what the query is filled with, without a leading "By" (e.g. "Prefill query with: Table name")

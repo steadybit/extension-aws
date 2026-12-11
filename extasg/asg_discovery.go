@@ -49,11 +49,12 @@ func (d *asgDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *asgDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       asgTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "Auto Scaling group", Other: "Auto Scaling groups"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(asgIcon),
+		Id:         asgTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS Auto Scaling group", Other: "AWS Auto Scaling groups"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Auto Scaling group", Other: "Auto Scaling groups"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(asgIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},
