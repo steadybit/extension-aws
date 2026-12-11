@@ -56,11 +56,12 @@ func (e *albDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (e *albDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       albTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "Application Load Balancer", Other: "Application Load Balancers"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(albIcon),
+		Id:         albTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS Application Load Balancer", Other: "AWS Application Load Balancers"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Application Load Balancer", Other: "Application Load Balancers"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(albIcon),
 
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{

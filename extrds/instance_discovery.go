@@ -50,11 +50,12 @@ func (r *rdsInstanceDiscovery) Describe() discovery_kit_api.DiscoveryDescription
 
 func (r *rdsInstanceDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       rdsInstanceTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "RDS instance", Other: "RDS instances"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(rdsIcon),
+		Id:         rdsInstanceTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS RDS instance", Other: "AWS RDS instances"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "RDS instance", Other: "RDS instances"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(rdsIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

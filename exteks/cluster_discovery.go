@@ -87,11 +87,12 @@ func (d *eksClusterDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 
 func (d *eksClusterDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       clusterTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "EKS cluster", Other: "EKS clusters"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(eksClusterIcon),
+		Id:         clusterTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS EKS cluster", Other: "AWS EKS clusters"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "EKS cluster", Other: "EKS clusters"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(eksClusterIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

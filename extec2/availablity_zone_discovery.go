@@ -43,11 +43,12 @@ func (a *azDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (a *azDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       azTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "Availability Zone", Other: "Availability Zones"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(azIcon),
+		Id:         azTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS Availability Zone", Other: "AWS Availability Zones"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Availability Zone", Other: "Availability Zones"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(azIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "aws.zone"},

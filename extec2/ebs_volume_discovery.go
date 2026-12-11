@@ -49,11 +49,12 @@ func (d *ebsVolumeDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *ebsVolumeDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       ebsTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "EBS volume", Other: "EBS volumes"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(ebsIcon),
+		Id:         ebsTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS EBS volume", Other: "AWS EBS volumes"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "EBS volume", Other: "EBS volumes"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(ebsIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

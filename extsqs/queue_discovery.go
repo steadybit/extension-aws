@@ -51,11 +51,12 @@ func (d *queueDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *queueDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       queueTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "SQS queue", Other: "SQS queues"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(sqsIcon),
+		Id:         queueTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS SQS queue", Other: "AWS SQS queues"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "SQS queue", Other: "SQS queues"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(sqsIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

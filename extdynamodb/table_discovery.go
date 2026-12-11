@@ -52,11 +52,12 @@ func (d *tableDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *tableDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       tableTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "DynamoDB table", Other: "DynamoDB tables"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(dynamodbIcon),
+		Id:         tableTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS DynamoDB table", Other: "AWS DynamoDB tables"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "DynamoDB table", Other: "DynamoDB tables"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(dynamodbIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

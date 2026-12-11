@@ -53,11 +53,12 @@ func (r *mskClusterDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 
 func (r *mskClusterDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       mskBrokerTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "MSK broker", Other: "MSK brokers"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(mskIcon),
+		Id:         mskBrokerTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS MSK broker", Other: "AWS MSK brokers"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "MSK broker", Other: "MSK brokers"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(mskIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},
