@@ -1,7 +1,7 @@
 /extension
 /coverage.out
 /go.docker.mod
-/e2e/e2e-coverage-docker.out
+/e2e/e2e-coverage-containerd.out
 /gpg.key
 /dist
 /licenses
