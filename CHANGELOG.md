@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: an ECS task attack that is stopped before its duration ends (e.g. because a check failed or the run was canceled) is reported as canceled instead of errored
+
 ## v2.5.3
 
 - fix: hints and error details state the fact or the next step directly, without "please"

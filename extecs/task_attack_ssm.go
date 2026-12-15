@@ -226,7 +226,7 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 
 	if hasEnded(output) {
 		state.CommandEnded = true
-		rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output)
+		rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output, false)
 		return &action_kit_api.StatusResult{Completed: true, Messages: rMsg, Error: rErr}, nil
 	}
 
@@ -267,13 +267,15 @@ func (e *ecsTaskSsmAction) Stop(ctx context.Context, state *TaskSsmActionState) 
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to await end of %s on ECS task %s", e.description.Label, state.TaskArn), err)
 	}
 
-	rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output)
+	rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output, true)
 	result.Messages = new(append(*result.Messages, *rMsg...))
 	result.Error = rErr
 	return result, nil
 }
 
-func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client ecsTaskSsmApi, state *TaskSsmActionState, output *ssm.GetCommandInvocationOutput) (*action_kit_api.Messages, *action_kit_api.ActionKitError) {
+// cancelledByStop is set when Stop has cancelled the command itself: the Cancelled status is then the expected
+// end of the attack and not an error, so the agent reports the step as canceled instead of errored.
+func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client ecsTaskSsmApi, state *TaskSsmActionState, output *ssm.GetCommandInvocationOutput, cancelledByStop bool) (*action_kit_api.Messages, *action_kit_api.ActionKitError) {
 	status := string(output.Status)
 	if output.StatusDetails != nil {
 		status = *output.StatusDetails
@@ -293,7 +295,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 	}
 
 	var resultError *action_kit_api.ActionKitError
-	if output.Status != types.CommandInvocationStatusSuccess {
+	if output.Status != types.CommandInvocationStatusSuccess && !(cancelledByStop && output.Status == types.CommandInvocationStatusCancelled) {
 		resultError = &action_kit_api.ActionKitError{
 			Title: fmt.Sprintf("Ended SSM command %s on ECS task %s with status %s", e.description.Label, state.TaskArn, status),
 		}
