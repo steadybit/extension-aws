@@ -51,11 +51,12 @@ func (d *eksNodegroupDiscovery) Describe() discovery_kit_api.DiscoveryDescriptio
 
 func (d *eksNodegroupDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       nodegroupTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "EKS node group", Other: "EKS node groups"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(eksNodegroupIcon),
+		Id:         nodegroupTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS EKS node group", Other: "AWS EKS node groups"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "EKS node group", Other: "EKS node groups"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(eksNodegroupIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

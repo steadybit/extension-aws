@@ -50,11 +50,12 @@ func (d *nlbDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *nlbDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       nlbTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "Network Load Balancer", Other: "Network Load Balancers"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(nlbIcon),
+		Id:         nlbTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS Network Load Balancer", Other: "AWS Network Load Balancers"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Network Load Balancer", Other: "Network Load Balancers"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(nlbIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "aws-elb.nlb.name"},

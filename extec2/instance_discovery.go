@@ -50,11 +50,12 @@ func (e *ec2Discovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (e *ec2Discovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       ec2TargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "EC2 instance", Other: "EC2 instances"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(ec2Icon),
+		Id:         ec2TargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS EC2 instance", Other: "AWS EC2 instances"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "EC2 instance", Other: "EC2 instances"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(ec2Icon),
 
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{

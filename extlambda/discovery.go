@@ -58,10 +58,11 @@ func (*lambdaDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 		Version: extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:    new(lambdaTargetIcon),
 
-		Label: discovery_kit_api.PluralLabel{One: "AWS Lambda", Other: "AWS Lambdas"},
+		Label:      discovery_kit_api.PluralLabel{One: "AWS Lambda function", Other: "AWS Lambda functions"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Lambda function", Other: "Lambda functions"},
 
 		// Category for the targets to appear in
-		Category: new("Cloud"),
+		Category: new("Cloud (AWS)"),
 
 		// Specify attributes shown in table columns and to be used for sorting
 		Table: discovery_kit_api.Table{

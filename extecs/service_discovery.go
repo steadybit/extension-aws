@@ -57,14 +57,12 @@ func (e *ecsServiceDiscovery) Describe() discovery_kit_api.DiscoveryDescription 
 
 func (e *ecsServiceDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id: ecsServiceTargetId,
-		Label: discovery_kit_api.PluralLabel{
-			One:   "ECS service",
-			Other: "ECS services",
-		},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(ecsServiceIcon),
+		Id:         ecsServiceTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS ECS service", Other: "AWS ECS services"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "ECS service", Other: "ECS services"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(ecsServiceIcon),
 
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{

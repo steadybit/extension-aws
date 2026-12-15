@@ -52,11 +52,12 @@ func (r *elasticacheReplicationGroupDiscovery) Describe() discovery_kit_api.Disc
 
 func (r *elasticacheReplicationGroupDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       elasticacheNodeGroupTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "ElastiCache node group", Other: "ElastiCache node groups"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(elasticacheIcon),
+		Id:         elasticacheNodeGroupTargetId,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS ElastiCache node group", Other: "AWS ElastiCache node groups"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "ElastiCache node group", Other: "ElastiCache node groups"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(elasticacheIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "steadybit.label"},

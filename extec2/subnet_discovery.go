@@ -47,11 +47,12 @@ func (e *subnetDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (e *subnetDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       subnetTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "Subnet", Other: "Subnets"},
-		Category: new("Cloud"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(subnetIcon),
+		Id:         subnetTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "AWS subnet", Other: "AWS subnets"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Subnet", Other: "Subnets"},
+		Category:   new("Cloud (AWS)"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(subnetIcon),
 
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
