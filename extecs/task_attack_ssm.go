@@ -266,11 +266,17 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		if e.ssmCommandInvocation.completesOnTaskStop {
 			return e.completeOnTaskStop(ctx, client, state, status), nil
 		}
-		return nil, extension_kit.ToError(fmt.Sprintf("ECS task %s was stopped during %s", state.TaskArn, e.description.Label), fmt.Errorf("state of the task is %s", status.last))
+		return nil, extension_kit.ExtensionError{
+			Title:  fmt.Sprintf("ECS task %s was stopped during %s", state.TaskArn, e.description.Label),
+			Detail: new(fmt.Sprintf("The state of the task is %s.", status.last)),
+		}
 	}
 
 	if !state.Deadline.IsZero() && time.Now().After(state.Deadline) {
-		return nil, extension_kit.ToError(fmt.Sprintf("%s on ECS task %s did not end in time", e.description.Label, state.TaskArn), fmt.Errorf("SSM command (%s) is still running %s after the attack should have ended. The amazon-ssm-agent may no longer be running", state.CommandId, commandGracePeriod))
+		return nil, extension_kit.ExtensionError{
+			Title:  fmt.Sprintf("%s on ECS task %s did not end in time", e.description.Label, state.TaskArn),
+			Detail: new(fmt.Sprintf("SSM command (%s) is still running %.0f minutes after the attack should have ended. The amazon-ssm-agent may no longer be running.", state.CommandId, commandGracePeriod.Minutes())),
+		}
 	}
 
 	if isErrInvocationDoesNotExist(err) {
