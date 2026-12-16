@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
 	"strings"
 	"sync"
@@ -27,14 +28,10 @@ import (
 	"golang.org/x/exp/slices"
 )
 
-type HeartbeatConfig struct {
-	Duration time.Duration
-	Timeout  time.Duration
-}
-
 const (
-	defaultHeartbeatDuration = 30 * time.Second
-	defaultHeartbeatTimeout  = 15 * time.Second
+	// The AWS owned AWSFIS-* documents end an attack 60 seconds after the last heartbeat. The interval and the timeout leave room for one failed heartbeat.
+	heartbeatInterval = 20 * time.Second
+	heartbeatTimeout  = 10 * time.Second
 
 	// commandGracePeriod covers the delivery of the command, the installation of dependencies and the cleanup, which all add to the attack duration.
 	commandGracePeriod = 2 * time.Minute
@@ -48,7 +45,6 @@ type ecsTaskSsmAction struct {
 	ecsClientProvider    func(account string, region string, role *string) (ecs.DescribeTasksAPIClient, error)
 	description          action_kit_api.ActionDescription
 	ssmCommandInvocation ssmCommandInvocation
-	heartbeat            HeartbeatConfig
 }
 
 var (
@@ -124,10 +120,6 @@ func newEcsTaskSsmAction(makeDescription func() action_kit_api.ActionDescription
 		ecsClientProvider:    defaultTaskSsmEcsClientProvider,
 		description:          description,
 		ssmCommandInvocation: invocation,
-		heartbeat: HeartbeatConfig{
-			Duration: defaultHeartbeatDuration,
-			Timeout:  defaultHeartbeatTimeout,
-		},
 	}
 }
 
@@ -194,14 +186,8 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 	if err != nil {
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ECS task \"%s\"", state.TaskArn), err)
 	}
-	if status.last != "RUNNING" || status.desired == "STOPPED" {
-		return &action_kit_api.StartResult{
-			Error: &action_kit_api.ActionKitError{
-				Title:  "Task not running",
-				Detail: new(fmt.Sprintf("State of task %s was %s (desired state: %s).", state.TaskArn, status.last, status.desired)),
-				Status: extutil.Ptr(action_kit_api.Failed),
-			},
-		}, nil
+	if !status.isRunning() {
+		return &action_kit_api.StartResult{Error: newTaskNotRunningError(state.TaskArn, status)}, nil
 	}
 
 	output, err := client.SendCommand(ctx, &ssm.SendCommandInput{
@@ -217,9 +203,9 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 
 	result := &action_kit_api.StartResult{Messages: &[]action_kit_api.Message{}}
 	if err == nil {
-		e.startHeartbeat(state)
 		state.CommandId = *output.Command.CommandId
 		state.Deadline = time.Now().Add(state.Duration + commandGracePeriod)
+		e.startHeartbeat(state)
 		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
 	} else {
 		result.Error = &action_kit_api.ActionKitError{
@@ -393,38 +379,12 @@ func (e *ecsTaskSsmAction) findManagedInstance(ctx context.Context, client ecsTa
 	}
 }
 
-type ecsTaskStatus struct {
-	last    string
-	desired string
-}
-
-// isShuttingDown is false for DEACTIVATING: the containers, including the SSM agent, keep running while the task is removed from its load balancer.
-func (s ecsTaskStatus) isShuttingDown() bool {
-	return s.last == "STOPPING" || s.last == "DEPROVISIONING" || s.last == "STOPPED"
-}
-
 func (e *ecsTaskSsmAction) getTaskStatus(ctx context.Context, state *TaskSsmActionState) (ecsTaskStatus, error) {
 	client, err := e.ecsClientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
 		return ecsTaskStatus{}, err
 	}
-
-	output, err := client.DescribeTasks(ctx, &ecs.DescribeTasksInput{
-		Cluster: &state.ClusterArn,
-		Tasks:   []string{state.TaskArn},
-	})
-	if err != nil {
-		return ecsTaskStatus{}, err
-	}
-
-	if len(output.Tasks) == 1 {
-		return ecsTaskStatus{last: aws.ToString(output.Tasks[0].LastStatus), desired: aws.ToString(output.Tasks[0].DesiredStatus)}, nil
-	}
-	// ECS forgets stopped tasks after a while.
-	if len(output.Failures) == 1 && aws.ToString(output.Failures[0].Reason) == "MISSING" {
-		return ecsTaskStatus{last: "STOPPED", desired: "STOPPED"}, nil
-	}
-	return ecsTaskStatus{}, fmt.Errorf("unexpected response: %d tasks, %d failures", len(output.Tasks), len(output.Failures))
+	return getEcsTaskStatus(ctx, client, state.ClusterArn, state.TaskArn)
 }
 
 func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
@@ -432,7 +392,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 		return
 	}
 
-	heartbeatCtx, heartbeatCancel := context.WithTimeout(context.Background(), e.heartbeat.Timeout)
+	heartbeatCtx, heartbeatCancel := context.WithDeadline(context.Background(), state.Deadline)
 	heartbeatsMutex.Lock()
 	heartbeats[state.ExecutionId] = heartbeatCancel
 	heartbeatsMutex.Unlock()
@@ -444,7 +404,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 			return
 		}
 
-		ticker := time.NewTicker(e.heartbeat.Duration)
+		ticker := time.NewTicker(heartbeatInterval)
 		defer ticker.Stop()
 		defer cancel()
 
@@ -460,7 +420,8 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 					log.Warn().Err(err).Msgf("Failed to update heartbeat parameters for ECS task %s", state.TaskArn)
 					return
 				}
-				_, err = client.SendCommand(ctx, &ssm.SendCommandInput{
+				sendCtx, cancelSend := context.WithTimeout(ctx, heartbeatTimeout)
+				_, err = client.SendCommand(sendCtx, &ssm.SendCommandInput{
 					DocumentName:    &e.ssmCommandInvocation.documentName,
 					DocumentVersion: &e.ssmCommandInvocation.documentVersion,
 					InstanceIds:     []string{state.ManagedInstanceId},
@@ -468,12 +429,13 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 					Comment:         new(shorten(state.Comment+" heartbeat", 100)),
 					TimeoutSeconds:  new(int32(30)),
 				})
+				cancelSend()
 				if err != nil {
 					log.Warn().Err(err).Msgf("Failed to send heartbeat command to ECS task %s", state.TaskArn)
 				}
 			}
 		}
-	}(state.Parameters, heartbeatCtx, heartbeatCancel)
+	}(maps.Clone(state.Parameters), heartbeatCtx, heartbeatCancel)
 }
 
 func (e *ecsTaskSsmAction) stopHeartbeat(state *TaskSsmActionState) {
