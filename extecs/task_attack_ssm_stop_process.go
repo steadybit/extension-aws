@@ -13,10 +13,11 @@ import (
 
 func NewEcsTaskStopProcessAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskStopProcessDescription, ssmCommandInvocation{
-		documentName:     "AWSFIS-Run-Kill-Process",
-		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "FaultInjection",
-		getParameters:    getEcsTaskStopProcessParameters,
+		documentName:        "AWSFIS-Run-Kill-Process",
+		documentVersion:     "$DEFAULT",
+		stepNameToOutput:    "FaultInjection",
+		getParameters:       getEcsTaskStopProcessParameters,
+		completesOnTaskStop: true,
 	})
 }
 

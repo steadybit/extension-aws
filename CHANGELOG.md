@@ -5,6 +5,7 @@
 - fix: when the availability zones or VPCs can't be refreshed, the last known ones are kept, so availability zone targets, `aws.zone.id` and `aws.vpc.name` no longer disappear until the next successful refresh. If no zones are known yet, the availability zone discovery reports an error instead of an empty list
 - fix: an ECS task attack that is stopped before its duration ends (e.g. because a check failed or the run was canceled) is reported as canceled instead of errored
 - fix: the ECS task attacks "Stress CPU", "Stress memory", "Stress IO", "Fill disk" and "Stop process" show the output and error details of the SSM command again. AWS had renamed the step in its documents
+- fix: ECS task attacks using the SSM agent no longer keep running for hours if the task is stopped or the SSM agent is gone. They don't start on a task that is already being stopped, report an error if the task is stopped during the attack ("Stop process" completes instead), and end with an error if the SSM command is still running 2 minutes after the attack duration
 
 ## v2.5.3
 
