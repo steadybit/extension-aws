@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
 	"github.com/google/uuid"
@@ -34,10 +35,17 @@ type HeartbeatConfig struct {
 const (
 	defaultHeartbeatDuration = 30 * time.Second
 	defaultHeartbeatTimeout  = 15 * time.Second
+
+	// commandGracePeriod covers the delivery of the command, the installation of dependencies and the cleanup, which all add to the attack duration.
+	commandGracePeriod = 2 * time.Minute
+
+	// stepNameToOutput is the step of the AWS owned AWSFIS-* documents that runs the attack. Its output is the one shown to the user.
+	stepNameToOutput = "FaultInjection"
 )
 
 type ecsTaskSsmAction struct {
 	clientProvider       func(account string, region string, role *string) (ecsTaskSsmApi, error)
+	ecsClientProvider    func(account string, region string, role *string) (ecs.DescribeTasksAPIClient, error)
 	description          action_kit_api.ActionDescription
 	ssmCommandInvocation ssmCommandInvocation
 	heartbeat            HeartbeatConfig
@@ -59,12 +67,14 @@ type TaskSsmActionState struct {
 	Account           string
 	Region            string
 	DiscoveredByRole  *string
+	ClusterArn        string
 	TaskArn           string
 	ManagedInstanceId string
 	CommandId         string
 	Parameters        map[string][]string
 	Comment           string
 	CommandEnded      bool
+	Deadline          time.Time
 }
 
 type ecsTaskSsmApi interface {
@@ -79,7 +89,8 @@ type ssmCommandInvocation struct {
 	documentName              string
 	getParameters             func(action_kit_api.PrepareActionRequestBody) (map[string][]string, error)
 	updateHeartbeatParameters *func(map[string][]string) error
-	stepNameToOutput          string
+	// completesOnTaskStop is set for attacks that can make ECS stop the task. A stopping task is then the effect of the attack and not an error.
+	completesOnTaskStop bool
 }
 
 var (
@@ -110,6 +121,7 @@ func newEcsTaskSsmAction(makeDescription func() action_kit_api.ActionDescription
 	}
 	return &ecsTaskSsmAction{
 		clientProvider:       defaultTaskSsmClientProvider,
+		ecsClientProvider:    defaultTaskSsmEcsClientProvider,
 		description:          description,
 		ssmCommandInvocation: invocation,
 		heartbeat: HeartbeatConfig{
@@ -133,6 +145,7 @@ func (e *ecsTaskSsmAction) Prepare(ctx context.Context, state *TaskSsmActionStat
 	state.Account = extutil.MustHaveValue(request.Target.Attributes, "aws.account")[0]
 	state.Region = extutil.MustHaveValue(request.Target.Attributes, "aws.region")[0]
 	state.DiscoveredByRole = utils.GetOptionalTargetAttribute(request.Target.Attributes, "extension-aws.discovered-by-role")
+	state.ClusterArn = extutil.MustHaveValue(request.Target.Attributes, "aws-ecs.cluster.arn")[0]
 	state.TaskArn = extutil.MustHaveValue(request.Target.Attributes, "aws-ecs.task.arn")[0]
 
 	if parameters, err := e.ssmCommandInvocation.getParameters(request); err == nil {
@@ -176,6 +189,21 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 		return nil, err
 	}
 
+	// The discovered target may be outdated. If the task is already being stopped, its SSM agent goes away before the command ends.
+	status, err := e.getTaskStatus(ctx, state)
+	if err != nil {
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ECS task \"%s\"", state.TaskArn), err)
+	}
+	if status.last != "RUNNING" || status.desired == "STOPPED" {
+		return &action_kit_api.StartResult{
+			Error: &action_kit_api.ActionKitError{
+				Title:  "Task not running",
+				Detail: new(fmt.Sprintf("State of task %s was %s (desired state: %s).", state.TaskArn, status.last, status.desired)),
+				Status: extutil.Ptr(action_kit_api.Failed),
+			},
+		}, nil
+	}
+
 	output, err := client.SendCommand(ctx, &ssm.SendCommandInput{
 		DocumentName:    &e.ssmCommandInvocation.documentName,
 		DocumentVersion: &e.ssmCommandInvocation.documentVersion,
@@ -191,6 +219,7 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 	if err == nil {
 		e.startHeartbeat(state)
 		state.CommandId = *output.Command.CommandId
+		state.Deadline = time.Now().Add(state.Duration + commandGracePeriod)
 		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
 	} else {
 		result.Error = &action_kit_api.ActionKitError{
@@ -216,12 +245,8 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 	}
 
 	output, err := client.GetCommandInvocation(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId})
-	if err != nil {
-		if isErrInvocationDoesNotExist(err) {
-			return nil, nil
-		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
-		}
+	if err != nil && !isErrInvocationDoesNotExist(err) {
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
 	}
 
 	if hasEnded(output) {
@@ -230,7 +255,34 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		return &action_kit_api.StatusResult{Completed: true, Messages: rMsg, Error: rErr}, nil
 	}
 
-	//As the command will be stuck "InProgress" if the executing managed instance has vanished, we need to check if it still there, so we don't wait on the command timeout.
+	// A command is stuck "InProgress" until its own timeout of several hours once the SSM agent is gone. The managed instance can't be relied on to notice this,
+	// as it stays registered unless the sidecar deregisters it.
+	// The state of an attack started by an extension version without these checks has neither a cluster nor a deadline.
+	if state.ClusterArn == "" {
+		log.Debug().Msgf("No cluster known for ECS task %s, can't check if it is still running", state.TaskArn)
+	} else if status, err := e.getTaskStatus(ctx, state); err != nil {
+		log.Warn().Err(err).Msgf("Failed to describe ECS task %s, can't check if it is still running", state.TaskArn)
+	} else if status.isShuttingDown() {
+		if e.ssmCommandInvocation.completesOnTaskStop {
+			return e.completeOnTaskStop(ctx, client, state, status), nil
+		}
+		return nil, extension_kit.ExtensionError{
+			Title:  fmt.Sprintf("ECS task %s was stopped during %s", state.TaskArn, e.description.Label),
+			Detail: new(fmt.Sprintf("The state of the task is %s.", status.last)),
+		}
+	}
+
+	if !state.Deadline.IsZero() && time.Now().After(state.Deadline) {
+		return nil, extension_kit.ExtensionError{
+			Title:  fmt.Sprintf("%s on ECS task %s did not end in time", e.description.Label, state.TaskArn),
+			Detail: new(fmt.Sprintf("SSM command (%s) is still running %.0f minutes after the attack should have ended. The amazon-ssm-agent may no longer be running.", state.CommandId, commandGracePeriod.Minutes())),
+		}
+	}
+
+	if isErrInvocationDoesNotExist(err) {
+		return nil, nil
+	}
+
 	if _, err := e.findManagedInstance(ctx, client, state.TaskArn); err != nil {
 		if errors.Is(err, errorManagedInstanceNotFound) {
 			return nil, extension_kit.ToError(fmt.Sprintf("Managed instance for %s on ECS task %s went offline during attack", e.description.Label, state.TaskArn), err)
@@ -240,6 +292,17 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 	}
 
 	return nil, nil
+}
+
+func (e *ecsTaskSsmAction) completeOnTaskStop(ctx context.Context, client ecsTaskSsmApi, state *TaskSsmActionState, status ecsTaskStatus) *action_kit_api.StatusResult {
+	if _, err := client.CancelCommand(ctx, &ssm.CancelCommandInput{CommandId: &state.CommandId, InstanceIds: []string{state.ManagedInstanceId}}); err != nil {
+		log.Warn().Err(err).Msgf("Failed to cancel SSM command (%s) on stopped ECS task %s", state.CommandId, state.TaskArn)
+	}
+	state.CommandEnded = true
+	return &action_kit_api.StatusResult{
+		Completed: true,
+		Messages:  utils.AppendInfof(nil, "ECS task %s is %s, the result of SSM command (%s) is not available", state.TaskArn, status.last, state.CommandId),
+	}
 }
 
 func (e *ecsTaskSsmAction) Stop(ctx context.Context, state *TaskSsmActionState) (*action_kit_api.StopResult, error) {
@@ -282,7 +345,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 	}
 	messages := utils.AppendInfof(nil, "SSM command (%s) using document %s(%s) ended with rc=%d and status %s", state.CommandId, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, output.ResponseCode, status)
 
-	stepOutput, err := client.GetCommandInvocation(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId, PluginName: &e.ssmCommandInvocation.stepNameToOutput})
+	stepOutput, err := client.GetCommandInvocation(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId, PluginName: new(stepNameToOutput)})
 	if err == nil {
 		if stepOutput.StandardOutputContent != nil {
 			messages = utils.AppendInfof(messages, "%s stdout:\n%s", state.CommandId, *stepOutput.StandardOutputContent)
@@ -291,7 +354,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 			messages = utils.AppendInfof(messages, "%s stderr:\n%s", state.CommandId, *stepOutput.StandardErrorContent)
 		}
 	} else {
-		messages = utils.AppendWarnf(messages, "Failed to read output for step %s: %v", e.ssmCommandInvocation.stepNameToOutput, err)
+		messages = utils.AppendWarnf(messages, "Failed to read output for step %s: %v", stepNameToOutput, err)
 	}
 
 	var resultError *action_kit_api.ActionKitError
@@ -328,6 +391,40 @@ func (e *ecsTaskSsmAction) findManagedInstance(ctx context.Context, client ecsTa
 	} else {
 		return "", errorManagedInstanceNotFound
 	}
+}
+
+type ecsTaskStatus struct {
+	last    string
+	desired string
+}
+
+// isShuttingDown is false for DEACTIVATING: the containers, including the SSM agent, keep running while the task is removed from its load balancer.
+func (s ecsTaskStatus) isShuttingDown() bool {
+	return s.last == "STOPPING" || s.last == "DEPROVISIONING" || s.last == "STOPPED"
+}
+
+func (e *ecsTaskSsmAction) getTaskStatus(ctx context.Context, state *TaskSsmActionState) (ecsTaskStatus, error) {
+	client, err := e.ecsClientProvider(state.Account, state.Region, state.DiscoveredByRole)
+	if err != nil {
+		return ecsTaskStatus{}, err
+	}
+
+	output, err := client.DescribeTasks(ctx, &ecs.DescribeTasksInput{
+		Cluster: &state.ClusterArn,
+		Tasks:   []string{state.TaskArn},
+	})
+	if err != nil {
+		return ecsTaskStatus{}, err
+	}
+
+	if len(output.Tasks) == 1 {
+		return ecsTaskStatus{last: aws.ToString(output.Tasks[0].LastStatus), desired: aws.ToString(output.Tasks[0].DesiredStatus)}, nil
+	}
+	// ECS forgets stopped tasks after a while.
+	if len(output.Failures) == 1 && aws.ToString(output.Failures[0].Reason) == "MISSING" {
+		return ecsTaskStatus{last: "STOPPED", desired: "STOPPED"}, nil
+	}
+	return ecsTaskStatus{}, fmt.Errorf("unexpected response: %d tasks, %d failures", len(output.Tasks), len(output.Failures))
 }
 
 func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
@@ -426,6 +523,14 @@ func defaultTaskSsmClientProvider(account string, region string, role *string) (
 		return nil, err
 	}
 	return ssm.NewFromConfig(awsAccess.AwsConfig), nil
+}
+
+func defaultTaskSsmEcsClientProvider(account string, region string, role *string) (ecs.DescribeTasksAPIClient, error) {
+	awsAccess, err := utils.GetAwsAccess(account, region, role)
+	if err != nil {
+		return nil, err
+	}
+	return ecs.NewFromConfig(awsAccess.AwsConfig), nil
 }
 
 func validateSourcesPattern(sources string) error {

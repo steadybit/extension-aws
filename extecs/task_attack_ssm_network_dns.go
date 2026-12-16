@@ -17,7 +17,6 @@ func NewEcsTaskNetworkDnsAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskNetworkDnsDescription, ssmCommandInvocation{
 		documentName:              "AWSFIS-Run-Network-Blackhole-Port-ECS",
 		documentVersion:           "$DEFAULT",
-		stepNameToOutput:          "FaultInjection",
 		getParameters:             getEcsTaskNetworkDnsParameters,
 		updateHeartbeatParameters: &heartbeatParameters,
 	})

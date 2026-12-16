@@ -17,7 +17,6 @@ func NewEcsTaskNetworkLossAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskNetworkLossDescription, ssmCommandInvocation{
 		documentName:              "AWSFIS-Run-Network-Packet-Loss-ECS",
 		documentVersion:           "$DEFAULT",
-		stepNameToOutput:          "FaultInjection",
 		getParameters:             getEcsTaskNetworkLossParameters,
 		updateHeartbeatParameters: &heartbeatParameters,
 	})

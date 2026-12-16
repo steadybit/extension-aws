@@ -17,7 +17,6 @@ func NewEcsTaskNetworkDelayAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskNetworkDelayDescription, ssmCommandInvocation{
 		documentName:              "AWSFIS-Run-Network-Latency-ECS",
 		documentVersion:           "$DEFAULT",
-		stepNameToOutput:          "FaultInjection",
 		getParameters:             getEcsTaskNetworkDelayParameters,
 		updateHeartbeatParameters: &heartbeatParameters,
 	})

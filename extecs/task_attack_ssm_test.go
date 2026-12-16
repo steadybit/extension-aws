@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/ecs"
+	ecstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
 	"github.com/google/uuid"
@@ -23,15 +25,18 @@ import (
 var (
 	mockApi = mockEcsTaskSsmApi{}
 
+	runningTask = describeTasksOutput("RUNNING", "RUNNING")
+	missingTask = &ecs.DescribeTasksOutput{Failures: []ecstypes.Failure{{Reason: new("MISSING")}}}
+
 	testSsmAction = &ecsTaskSsmAction{
+		ecsClientProvider: ecsClientProviderFor(runningTask, nil),
 		clientProvider: func(account string, region string, role *string) (ecsTaskSsmApi, error) {
 			return &mockApi, nil
 		},
 		ssmCommandInvocation: ssmCommandInvocation{
-			documentVersion:  "$LATEST",
-			documentName:     "MyDocument",
-			getParameters:    mockGetParameters,
-			stepNameToOutput: "step-0",
+			documentVersion: "$LATEST",
+			documentName:    "MyDocument",
+			getParameters:   mockGetParameters,
 		},
 	}
 
@@ -40,6 +45,7 @@ var (
 	}
 
 	taskWithHeartbeat = &ecsTaskSsmAction{
+		ecsClientProvider: ecsClientProviderFor(runningTask, nil),
 		clientProvider: func(account string, region string, role *string) (ecsTaskSsmApi, error) {
 			return &mockApi, nil
 		},
@@ -47,19 +53,38 @@ var (
 			documentVersion:           "$LATEST",
 			documentName:              "MyDocument",
 			getParameters:             mockGetParameters,
-			stepNameToOutput:          "step-0",
 			updateHeartbeatParameters: &updateTask,
 		},
 	}
 
 	testTarget = &action_kit_api.Target{
 		Attributes: map[string][]string{
-			"aws.account":      {"account"},
-			"aws.region":       {"region"},
-			"aws-ecs.task.arn": {"task"},
+			"aws.account":         {"account"},
+			"aws.region":          {"region"},
+			"aws-ecs.cluster.arn": {"cluster"},
+			"aws-ecs.task.arn":    {"task"},
 		},
 	}
 )
+
+func describeTasksOutput(lastStatus, desiredStatus string) *ecs.DescribeTasksOutput {
+	return &ecs.DescribeTasksOutput{Tasks: []ecstypes.Task{{LastStatus: &lastStatus, DesiredStatus: &desiredStatus}}}
+}
+
+func ecsClientProviderFor(output *ecs.DescribeTasksOutput, err error) func(string, string, *string) (ecs.DescribeTasksAPIClient, error) {
+	return func(string, string, *string) (ecs.DescribeTasksAPIClient, error) {
+		return describeTasksStub{output: output, err: err}, nil
+	}
+}
+
+type describeTasksStub struct {
+	output *ecs.DescribeTasksOutput
+	err    error
+}
+
+func (s describeTasksStub) DescribeTasks(context.Context, *ecs.DescribeTasksInput, ...func(*ecs.Options)) (*ecs.DescribeTasksOutput, error) {
+	return s.output, s.err
+}
 
 func Test_ecsTaskSsmAction_Prepare(t *testing.T) {
 	tests := []struct {
@@ -93,6 +118,7 @@ func Test_ecsTaskSsmAction_Prepare(t *testing.T) {
 			wantState: TaskSsmActionState{
 				Account:           "account",
 				Region:            "region",
+				ClusterArn:        "cluster",
 				TaskArn:           "task",
 				ManagedInstanceId: "mi-0",
 				Parameters: map[string][]string{
@@ -164,13 +190,15 @@ func Test_ecsTaskSsmAction_Start(t *testing.T) {
 		wantState      TaskSsmActionState
 	}{
 		{
-			name: "should start command",
+			name:  "should start command",
+			state: TaskSsmActionState{Duration: 30 * time.Second},
 			sendCommand: &ssm.SendCommandOutput{
 				Command: &types.Command{
 					CommandId: new("command-0"),
 				},
 			},
 			wantState: TaskSsmActionState{
+				Duration:  30 * time.Second,
 				CommandId: "command-0",
 			},
 		},
@@ -191,14 +219,127 @@ func Test_ecsTaskSsmAction_Start(t *testing.T) {
 
 			if !tt.wantResultErr {
 				assert.Nilf(t, got.Error, "Start(bg, %v)", tt.state)
+				assert.WithinDuration(t, time.Now().Add(tt.state.Duration+commandGracePeriod), state.Deadline, 5*time.Second)
 			} else {
 				assert.NotNilf(t, got.Error, "Start(bg, %v)", tt.state)
 			}
-			if err == nil {
-				assert.Equalf(t, tt.wantState, state, "Start(bg, %v)", tt.state)
+			state.Deadline = time.Time{}
+			assert.Equalf(t, tt.wantState, state, "Start(bg, %v)", tt.state)
+		})
+	}
+}
+
+func Test_ecsTaskSsmAction_Start_should_not_send_command_if_task_is_not_running(t *testing.T) {
+	tests := []struct {
+		name          string
+		describeTasks *ecs.DescribeTasksOutput
+		describeErr   error
+		wantErr       bool
+	}{
+		{name: "stop requested", describeTasks: describeTasksOutput("RUNNING", "STOPPED")},
+		{name: "draining", describeTasks: describeTasksOutput("DEACTIVATING", "STOPPED")},
+		{name: "stopped", describeTasks: describeTasksOutput("STOPPED", "STOPPED")},
+		{name: "missing", describeTasks: missingTask},
+		{name: "describe failed", describeErr: errors.New("test-error"), wantErr: true},
+		{name: "unexpected response", describeTasks: &ecs.DescribeTasksOutput{}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := &mockEcsTaskSsmApi{}
+			action := *testSsmAction
+			action.clientProvider = func(string, string, *string) (ecsTaskSsmApi, error) { return api, nil }
+			action.ecsClientProvider = ecsClientProviderFor(tt.describeTasks, tt.describeErr)
+
+			state := TaskSsmActionState{}
+			got, err := action.Start(context.Background(), &state)
+
+			if tt.wantErr {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+				require.NotNil(t, got.Error)
+				assert.Equal(t, "Task not running", got.Error.Title)
+			}
+			assert.Empty(t, state.CommandId)
+			api.AssertNotCalled(t, "SendCommand", mock.Anything, mock.Anything, mock.Anything)
+		})
+	}
+}
+
+// The managed instance is still registered in all cases, as the sidecar may not have deregistered it.
+func Test_ecsTaskSsmAction_Status_command_never_ends(t *testing.T) {
+	inProgress := &ssm.GetCommandInvocationOutput{Status: types.CommandInvocationStatusInProgress}
+	tests := []struct {
+		name                 string
+		describeTasks        *ecs.DescribeTasksOutput
+		describeErr          error
+		commandInvocationErr error
+		completesOnTaskStop  bool
+		cancelErr            error
+		deadlineExceeded     bool
+		wantErr              string
+		wantCompleted        bool
+	}{
+		{name: "should continue while draining", describeTasks: describeTasksOutput("DEACTIVATING", "STOPPED")},
+		{name: "should error on stopping task", describeTasks: describeTasksOutput("STOPPING", "STOPPED"), wantErr: "was stopped during"},
+		{name: "should error on missing task", describeTasks: missingTask, wantErr: "was stopped during"},
+		{name: "should complete on stopping task if caused by attack", describeTasks: describeTasksOutput("STOPPING", "STOPPED"), completesOnTaskStop: true, wantCompleted: true},
+		{name: "should complete even if cancel fails", describeTasks: describeTasksOutput("STOPPED", "STOPPED"), completesOnTaskStop: true, cancelErr: errors.New("test-error"), wantCompleted: true},
+		{name: "should error after deadline", describeTasks: runningTask, deadlineExceeded: true, wantErr: "did not end in time"},
+		{name: "should error after deadline if invocation never showed up", describeTasks: runningTask, commandInvocationErr: &types.InvocationDoesNotExist{}, deadlineExceeded: true, wantErr: "did not end in time"},
+		{name: "should continue if task can't be described", describeErr: errors.New("test-error")},
+		{name: "should error after deadline if task can't be described", describeErr: errors.New("test-error"), deadlineExceeded: true, wantErr: "did not end in time"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := &mockEcsTaskSsmApi{}
+			api.On("GetCommandInvocation", mock.Anything, mock.Anything, mock.Anything).Return(inProgress, tt.commandInvocationErr)
+			api.On("DescribeInstanceInformation", mock.Anything, mock.Anything, mock.Anything).Return(&ssm.DescribeInstanceInformationOutput{
+				InstanceInformationList: []types.InstanceInformation{{InstanceId: new("mi-0"), PingStatus: types.PingStatusConnectionLost}},
+			}, nil)
+			api.On("CancelCommand", mock.Anything, mock.Anything, mock.Anything).Return(&ssm.CancelCommandOutput{}, tt.cancelErr)
+			action := *testSsmAction
+			action.clientProvider = func(string, string, *string) (ecsTaskSsmApi, error) { return api, nil }
+			action.ecsClientProvider = ecsClientProviderFor(tt.describeTasks, tt.describeErr)
+			action.ssmCommandInvocation.completesOnTaskStop = tt.completesOnTaskStop
+
+			state := TaskSsmActionState{CommandId: "command-0", ClusterArn: "cluster-0", Deadline: time.Now().Add(time.Hour)}
+			if tt.deadlineExceeded {
+				state.Deadline = time.Now().Add(-time.Second)
+			}
+			got, err := action.Status(context.Background(), &state)
+
+			if tt.wantErr != "" {
+				require.ErrorContains(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantCompleted, got != nil && got.Completed)
+			assert.Equal(t, tt.wantCompleted, state.CommandEnded)
+			if tt.wantCompleted {
+				assert.Nil(t, got.Error)
+				api.AssertCalled(t, "CancelCommand", mock.Anything, mock.Anything, mock.Anything)
 			}
 		})
 	}
+}
+
+func Test_ecsTaskSsmAction_Status_should_continue_attack_started_by_previous_version(t *testing.T) {
+	api := &mockEcsTaskSsmApi{}
+	api.On("GetCommandInvocation", mock.Anything, mock.Anything, mock.Anything).Return(&ssm.GetCommandInvocationOutput{Status: types.CommandInvocationStatusInProgress}, nil)
+	api.On("DescribeInstanceInformation", mock.Anything, mock.Anything, mock.Anything).Return(&ssm.DescribeInstanceInformationOutput{
+		InstanceInformationList: []types.InstanceInformation{{InstanceId: new("mi-0")}},
+	}, nil)
+	action := *testSsmAction
+	action.clientProvider = func(string, string, *string) (ecsTaskSsmApi, error) { return api, nil }
+	action.ecsClientProvider = ecsClientProviderFor(missingTask, nil)
+
+	state := TaskSsmActionState{CommandId: "command-0"}
+	got, err := action.Status(context.Background(), &state)
+
+	require.NoError(t, err)
+	assert.Nil(t, got)
+	assert.False(t, state.CommandEnded)
 }
 
 func Test_ecsTaskSsmAction_Status(t *testing.T) {
@@ -267,6 +408,7 @@ func Test_ecsTaskSsmAction_Status(t *testing.T) {
 			mockApi.On("DescribeInstanceInformation", mock.Anything, mock.Anything, mock.Anything).Return(tt.instanceInformation, tt.instanceInformationErr)
 
 			state := tt.state
+			state.Deadline = time.Now().Add(time.Hour)
 			got, err := testSsmAction.Status(context.Background(), &state)
 			if !tt.wantErr(t, err, fmt.Sprintf("Status(bg, %v)", tt.state)) {
 				return
@@ -285,6 +427,7 @@ func Test_ecsTaskSsmAction_Status(t *testing.T) {
 			}
 			assert.Equalf(t, tt.wantResultCompleted, resultCompleted, "Status(bg, %v)", tt.state)
 			if err == nil {
+				state.Deadline = time.Time{}
 				assert.Equalf(t, tt.wantState, state, "Status(bg, %v)", tt.state)
 			}
 		})

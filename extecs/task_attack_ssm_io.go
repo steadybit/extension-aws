@@ -18,10 +18,9 @@ import (
 
 func NewEcsTaskStressIoAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskStressIoDescription, ssmCommandInvocation{
-		documentName:     "AWSFIS-Run-IO-Stress",
-		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "ExecuteStressNg",
-		getParameters:    getEcsTaskStressIoParameters,
+		documentName:    "AWSFIS-Run-IO-Stress",
+		documentVersion: "$DEFAULT",
+		getParameters:   getEcsTaskStressIoParameters,
 	})
 }
 

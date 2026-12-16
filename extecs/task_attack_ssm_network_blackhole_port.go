@@ -17,7 +17,6 @@ func NewEcsTaskNetworkBlockholePortAction() action_kit_sdk.Action[TaskSsmActionS
 	return newEcsTaskSsmAction(getEcsTaskNetworkBlackholePortDescription, ssmCommandInvocation{
 		documentName:              "AWSFIS-Run-Network-Blackhole-Port-ECS",
 		documentVersion:           "$DEFAULT",
-		stepNameToOutput:          "FaultInjection",
 		getParameters:             getEcsTaskNetworkBlackholePortParameters,
 		updateHeartbeatParameters: &heartbeatParameters,
 	})
