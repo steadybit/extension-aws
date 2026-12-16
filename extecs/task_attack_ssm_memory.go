@@ -20,7 +20,7 @@ func NewEcsTaskStressMemoryAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskStressMemoryDescription, ssmCommandInvocation{
 		documentName:     "AWSFIS-Run-Memory-Stress",
 		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "ExecuteStressNg",
+		stepNameToOutput: "FaultInjection",
 		getParameters:    getEcsTaskStressMemoryParameters,
 	})
 }

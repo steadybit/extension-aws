@@ -20,7 +20,7 @@ func NewEcsTaskStressCpuAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskStressCpuDescription, ssmCommandInvocation{
 		documentName:     "AWSFIS-Run-CPU-Stress",
 		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "ExecuteStressNg",
+		stepNameToOutput: "FaultInjection",
 		getParameters:    getEcsTaskStressCpuParameters,
 	})
 }

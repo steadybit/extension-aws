@@ -20,7 +20,7 @@ func NewEcsTaskFillDiskAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskFillDiskDescription, ssmCommandInvocation{
 		documentName:     "AWSFIS-Run-Disk-Fill",
 		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "ExecuteDiskFill",
+		stepNameToOutput: "FaultInjection",
 		getParameters:    getEcsTaskFillDiskParameters,
 	})
 }
