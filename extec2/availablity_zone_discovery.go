@@ -69,7 +69,9 @@ func (a *azDiscovery) DiscoverTargets(ctx context.Context) ([]discovery_kit_api.
 }
 
 func getAllAvailabilityZonesForAccount(account *utils.AwsAccess, ctx context.Context) ([]discovery_kit_api.Target, error) {
-	_, _ = InitEc2UtilForAccount(account, ctx)
+	if _, err := InitEc2UtilForAccount(account, ctx); err != nil {
+		return nil, err
+	}
 	return getAllAvailabilityZonesFromCache(Util, account), nil
 }
 
