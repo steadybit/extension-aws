@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
 	"strings"
 	"sync"
@@ -27,14 +28,9 @@ import (
 	"golang.org/x/exp/slices"
 )
 
-type HeartbeatConfig struct {
-	Duration time.Duration
-	Timeout  time.Duration
-}
-
 const (
-	defaultHeartbeatDuration = 30 * time.Second
-	defaultHeartbeatTimeout  = 15 * time.Second
+	// heartbeatInterval has to be well below the 60 seconds after which the AWS owned AWSFIS-* documents end an attack without a heartbeat.
+	heartbeatInterval = 30 * time.Second
 
 	// commandGracePeriod covers the delivery of the command, the installation of dependencies and the cleanup, which all add to the attack duration.
 	commandGracePeriod = 2 * time.Minute
@@ -48,7 +44,6 @@ type ecsTaskSsmAction struct {
 	ecsClientProvider    func(account string, region string, role *string) (ecs.DescribeTasksAPIClient, error)
 	description          action_kit_api.ActionDescription
 	ssmCommandInvocation ssmCommandInvocation
-	heartbeat            HeartbeatConfig
 }
 
 var (
@@ -124,10 +119,6 @@ func newEcsTaskSsmAction(makeDescription func() action_kit_api.ActionDescription
 		ecsClientProvider:    defaultTaskSsmEcsClientProvider,
 		description:          description,
 		ssmCommandInvocation: invocation,
-		heartbeat: HeartbeatConfig{
-			Duration: defaultHeartbeatDuration,
-			Timeout:  defaultHeartbeatTimeout,
-		},
 	}
 }
 
@@ -217,9 +208,9 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 
 	result := &action_kit_api.StartResult{Messages: &[]action_kit_api.Message{}}
 	if err == nil {
-		e.startHeartbeat(state)
 		state.CommandId = *output.Command.CommandId
 		state.Deadline = time.Now().Add(state.Duration + commandGracePeriod)
+		e.startHeartbeat(state)
 		result.Messages = utils.AppendInfof(result.Messages, "Sent SSM command (%s) on ECS task %s using document %s(%s) parameters %+v", state.CommandId, state.TaskArn, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, state.Parameters)
 	} else {
 		result.Error = &action_kit_api.ActionKitError{
@@ -432,7 +423,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 		return
 	}
 
-	heartbeatCtx, heartbeatCancel := context.WithTimeout(context.Background(), e.heartbeat.Timeout)
+	heartbeatCtx, heartbeatCancel := context.WithDeadline(context.Background(), state.Deadline)
 	heartbeatsMutex.Lock()
 	heartbeats[state.ExecutionId] = heartbeatCancel
 	heartbeatsMutex.Unlock()
@@ -444,7 +435,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 			return
 		}
 
-		ticker := time.NewTicker(e.heartbeat.Duration)
+		ticker := time.NewTicker(heartbeatInterval)
 		defer ticker.Stop()
 		defer cancel()
 
@@ -473,7 +464,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 				}
 			}
 		}
-	}(state.Parameters, heartbeatCtx, heartbeatCancel)
+	}(maps.Clone(state.Parameters), heartbeatCtx, heartbeatCancel)
 }
 
 func (e *ecsTaskSsmAction) stopHeartbeat(state *TaskSsmActionState) {

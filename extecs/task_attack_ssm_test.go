@@ -5,17 +5,17 @@ package extecs
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
-	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	ecstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
-	"github.com/google/uuid"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -37,23 +37,6 @@ var (
 			documentVersion: "$LATEST",
 			documentName:    "MyDocument",
 			getParameters:   mockGetParameters,
-		},
-	}
-
-	updateTask = func(state map[string][]string) error {
-		return nil
-	}
-
-	taskWithHeartbeat = &ecsTaskSsmAction{
-		ecsClientProvider: ecsClientProviderFor(runningTask, nil),
-		clientProvider: func(account string, region string, role *string) (ecsTaskSsmApi, error) {
-			return &mockApi, nil
-		},
-		ssmCommandInvocation: ssmCommandInvocation{
-			documentVersion:           "$LATEST",
-			documentName:              "MyDocument",
-			getParameters:             mockGetParameters,
-			updateHeartbeatParameters: &updateTask,
 		},
 	}
 
@@ -529,70 +512,57 @@ func Test_ecsTaskSsmAction_Stop(t *testing.T) {
 }
 
 func Test_ecsTaskSsmActionHeartbeat(t *testing.T) {
-	taskWithHeartbeat.heartbeat.Duration = 100 * time.Millisecond
-	taskWithHeartbeat.heartbeat.Timeout = 1 * time.Second
+	synctest.Test(t, func(t *testing.T) {
+		action, callCounts := newActionWithHeartbeat(t)
+		state := TaskSsmActionState{
+			Duration:   100 * time.Second,
+			Parameters: map[string][]string{fisActionStateParameterName: {newFisActionStateParameter("test")}},
+		}
 
-	var calls uint64
-	mockApi.On("SendCommand", mock.Anything, mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
-		atomic.AddUint64(&calls, 1)
-	}).Return(&ssm.SendCommandOutput{
-		Command: &types.Command{
-			CommandId: new("command-0"),
-		},
-	}, nil)
+		_, err := action.Start(context.Background(), &state)
+		require.NoError(t, err)
+		time.Sleep(state.Duration)
+		synctest.Wait()
+		assert.Equal(t, []int{1, 2, 3, 4}, *callCounts)
 
-	actionDuration := 1 * time.Second
-	state := TaskSsmActionState{
-		ExecutionId: uuid.New(),
-		Duration:    actionDuration,
-		CommandId:   "command-0",
-	}
-
-	startResult, err := taskWithHeartbeat.Start(context.Background(), &state)
-	assert.NoError(t, err)
-	assert.NotNil(t, startResult)
-
-	time.Sleep(actionDuration)
-	assert.GreaterOrEqual(t, atomic.LoadUint64(&calls), uint64(1))
-
-	state.CommandEnded = true
-	_, err = taskWithHeartbeat.Stop(context.Background(), &state)
-	assert.NoError(t, err)
-
-	time.Sleep(10 * time.Millisecond)
-	callsAfterStop := atomic.LoadUint64(&calls)
-	time.Sleep(1 * time.Second)
-	assert.Equal(t, callsAfterStop, atomic.LoadUint64(&calls))
+		state.CommandEnded = true
+		_, err = action.Stop(context.Background(), &state)
+		require.NoError(t, err)
+		time.Sleep(time.Hour)
+		synctest.Wait()
+		assert.Len(t, *callCounts, 4)
+	})
 }
 
-func Test_ecsTaskSsmActionHeartbeatTimeout(t *testing.T) {
-	taskWithHeartbeat.heartbeat.Duration = 1 * time.Second
-	taskWithHeartbeat.heartbeat.Timeout = 10 * time.Millisecond
+func Test_ecsTaskSsmActionHeartbeat_should_end_at_deadline_if_never_stopped(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		action, callCounts := newActionWithHeartbeat(t)
+		state := TaskSsmActionState{
+			Duration:   100 * time.Second,
+			Parameters: map[string][]string{fisActionStateParameterName: {newFisActionStateParameter("test")}},
+		}
 
-	var calls uint64
-	mockApi.On("SendCommand", mock.Anything, mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
-		atomic.AddUint64(&calls, 1)
-	}).Return(&ssm.SendCommandOutput{
-		Command: &types.Command{
-			CommandId: new("command-0"),
-		},
-	}, nil)
+		_, err := action.Start(context.Background(), &state)
+		require.NoError(t, err)
+		time.Sleep(time.Hour)
+		synctest.Wait()
+		assert.Len(t, *callCounts, 1+int((state.Duration+commandGracePeriod)/heartbeatInterval))
+	})
+}
 
-	actionDuration := 0 * time.Second
-	state := TaskSsmActionState{
-		ExecutionId: uuid.New(),
-		Duration:    actionDuration,
-		CommandId:   "command-0",
-	}
+func newActionWithHeartbeat(t *testing.T) (*ecsTaskSsmAction, *[]int) {
+	callCounts := &[]int{}
+	api := &mockEcsTaskSsmApi{}
+	api.On("SendCommand", mock.Anything, mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
+		var actionState fisActionState
+		assert.NoError(t, json.Unmarshal([]byte(args.Get(1).(*ssm.SendCommandInput).Parameters[fisActionStateParameterName][0]), &actionState))
+		*callCounts = append(*callCounts, actionState.CallCount)
+	}).Return(&ssm.SendCommandOutput{Command: &types.Command{CommandId: new("command-0")}}, nil)
 
-	startResult, err := taskWithHeartbeat.Start(context.Background(), &state)
-	assert.NoError(t, err)
-	assert.NotNil(t, startResult)
-
-	time.Sleep(10 * time.Millisecond)
-	callsAfterTimeout := atomic.LoadUint64(&calls)
-	time.Sleep(10 * time.Millisecond)
-	assert.Equal(t, callsAfterTimeout, atomic.LoadUint64(&calls))
+	action := *testSsmAction
+	action.clientProvider = func(string, string, *string) (ecsTaskSsmApi, error) { return api, nil }
+	action.ssmCommandInvocation.updateHeartbeatParameters = new(updateFisActionStateParameter)
+	return &action, callCounts
 }
 
 func mockGetParameters(req action_kit_api.PrepareActionRequestBody) (map[string][]string, error) {

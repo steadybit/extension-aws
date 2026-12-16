@@ -45,6 +45,6 @@ func updateFisActionStateParameter(parameters map[string][]string) error {
 		return err
 	}
 
-	parameters[fisActionStateParameterName][0] = string(f)
+	parameters[fisActionStateParameterName] = []string{string(f)}
 	return nil
 }
