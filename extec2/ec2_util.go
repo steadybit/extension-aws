@@ -3,6 +3,7 @@ package extec2
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
@@ -12,6 +13,7 @@ import (
 	"github.com/steadybit/extension-aws/v2/config"
 	"github.com/steadybit/extension-aws/v2/utils"
 	"sync"
+	"time"
 )
 
 var (
@@ -31,17 +33,47 @@ func InitializeEc2Util() {
 	_, _ = utils.ForEveryConfiguredAwsAccess(InitEc2UtilForAccount, context.Background(), "availability zone")
 }
 
+// RefreshVpcNamesPeriodically keeps the VPC names up to date while the availability zone discovery, which refreshes
+// them otherwise, is disabled.
+func RefreshVpcNamesPeriodically(ctx context.Context, interval time.Duration) {
+	if interval <= 0 {
+		log.Warn().Msgf("The availability zone discovery interval is %s, so the vpc names are not refreshed after the start.", interval)
+		return
+	}
+	go func() {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				_, _ = utils.ForEveryConfiguredAwsAccess(func(account *utils.AwsAccess, ctx context.Context) ([]discovery_kit_api.Target, error) {
+					initVpcCache(ec2.NewFromConfig(account.AwsConfig), account.AccountNumber, account.Region, ctx)
+					return nil, nil
+				}, ctx, "vpc")
+			}
+		}
+	}()
+}
+
+// InitEc2UtilForAccount refreshes the availability zones and VPCs of the account. It returns an error if the
+// availability zones could not be loaded and there are none from an earlier refresh.
 func InitEc2UtilForAccount(account *utils.AwsAccess, ctx context.Context) ([]discovery_kit_api.Target, error) {
-	initZonesCache(ec2.NewFromConfig(account.AwsConfig), account.AccountNumber, account.Region, ctx)
+	zonesErr := initZonesCache(ec2.NewFromConfig(account.AwsConfig), account.AccountNumber, account.Region, ctx)
 	initVpcCache(ec2.NewFromConfig(account.AwsConfig), account.AccountNumber, account.Region, ctx)
-	return nil, nil
+	return nil, zonesErr
 }
 
 type AZDescribeAvailabilityZonesApi interface {
 	DescribeAvailabilityZones(ctx context.Context, params *ec2.DescribeAvailabilityZonesInput, optFns ...func(*ec2.Options)) (*ec2.DescribeAvailabilityZonesOutput, error)
 }
 
-func initZonesCache(client AZDescribeAvailabilityZonesApi, awsAccountNumber string, region string, ctx context.Context) {
+// initZonesCache loads the availability zones of the account and region. If that fails, the zones of the last
+// successful refresh are kept, because zones rarely change and an empty list would remove them and the zone id of
+// other targets. Without an earlier refresh, the error is returned.
+func initZonesCache(client AZDescribeAvailabilityZonesApi, awsAccountNumber string, region string, ctx context.Context) error {
+	key := awsAccountNumber + "-" + region
 	output, err := client.DescribeAvailabilityZones(ctx, &ec2.DescribeAvailabilityZonesInput{
 		AllAvailabilityZones: aws.Bool(false),
 	})
@@ -49,34 +81,43 @@ func initZonesCache(client AZDescribeAvailabilityZonesApi, awsAccountNumber stri
 		var re *awshttp.ResponseError
 		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
 			log.Error().Msgf("Not Authorized to discover availability zones for account %s and region %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_ZONE=true. Details: %s", awsAccountNumber, region, re.Error())
-			Util.zones.Store(awsAccountNumber+"-"+region, []types.AvailabilityZone{})
-			return
+			Util.zones.Store(key, []types.AvailabilityZone{})
+			return nil
 		}
-		log.Error().Err(err).Msgf("Failed to load availability zones for account %s and region %s.", awsAccountNumber, region)
-		Util.zones.Store(awsAccountNumber+"-"+region, []types.AvailabilityZone{})
-		return
+		if _, ok := Util.zones.Load(key); ok {
+			log.Warn().Err(err).Msgf("Failed to refresh the availability zones for account %s and region %s, keeping the zones of the last successful refresh.", awsAccountNumber, region)
+			return nil
+		}
+		return fmt.Errorf("failed to load the availability zones: %w", err)
 	}
-	Util.zones.Store(awsAccountNumber+"-"+region, output.AvailabilityZones)
+	Util.zones.Store(key, output.AvailabilityZones)
+	return nil
 }
 
+// initVpcCache loads the VPCs of the account and region, which give targets their aws.vpc.name. If that fails, the
+// VPCs of the last successful refresh are kept, so that aws.vpc.name doesn't change to the bare VPC id.
 func initVpcCache(client ec2.DescribeVpcsAPIClient, awsAccountNumber string, region string, ctx context.Context) {
-	if !config.Config.DiscoveryDisabledVpc {
-		output, err := client.DescribeVpcs(ctx, &ec2.DescribeVpcsInput{})
-		if err != nil {
-			var re *awshttp.ResponseError
-			if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
-				log.Error().Msgf("Not Authorized to discover vpcs for account %s and region %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_VPC=true. Details: %s", awsAccountNumber, region, re.Error())
-				Util.vpcs.Store(awsAccountNumber+"-"+region, []types.Vpc{})
-				return
-			}
-			log.Error().Err(err).Msgf("Failed to load vpcs for account %s and region %s.", awsAccountNumber, region)
-			Util.vpcs.Store(awsAccountNumber+"-"+region, []types.Vpc{})
+	key := awsAccountNumber + "-" + region
+	if config.Config.DiscoveryDisabledVpc {
+		Util.vpcs.Store(key, []types.Vpc{})
+		return
+	}
+	output, err := client.DescribeVpcs(ctx, &ec2.DescribeVpcsInput{})
+	if err != nil {
+		var re *awshttp.ResponseError
+		if errors.As(err, &re) && re.HTTPStatusCode() == 403 {
+			log.Error().Msgf("Not Authorized to discover vpcs for account %s and region %s. If this is intended, you can disable the discovery by setting STEADYBIT_EXTENSION_DISCOVERY_DISABLED_VPC=true. Details: %s", awsAccountNumber, region, re.Error())
+			Util.vpcs.Store(key, []types.Vpc{})
 			return
 		}
-		Util.vpcs.Store(awsAccountNumber+"-"+region, output.Vpcs)
-	} else {
-		Util.vpcs.Store(awsAccountNumber+"-"+region, []types.Vpc{})
+		if _, ok := Util.vpcs.Load(key); ok {
+			log.Warn().Err(err).Msgf("Failed to refresh the vpcs for account %s and region %s, keeping the vpcs of the last successful refresh.", awsAccountNumber, region)
+			return
+		}
+		log.Error().Err(err).Msgf("Failed to load vpcs for account %s and region %s, so aws.vpc.name shows the vpc id until they can be loaded.", awsAccountNumber, region)
+		return
 	}
+	Util.vpcs.Store(key, output.Vpcs)
 }
 
 type GetZoneUtil interface {

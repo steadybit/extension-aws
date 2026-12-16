@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	_ "github.com/KimMachineGun/automemlimit" // By default, it sets `GOMEMLIMIT` to 90% of cgroup's memory limit.
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
@@ -133,6 +134,8 @@ func registerHandlers(ctx context.Context) {
 	if !cfg.DiscoveryDisabledZone {
 		discovery_kit_sdk.Register(extec2.NewAzDiscovery(ctx))
 		action_kit_sdk.RegisterAction(extec2.NewAzBlackholeAction())
+	} else if !cfg.DiscoveryDisabledVpc {
+		extec2.RefreshVpcNamesPeriodically(ctx, time.Duration(cfg.DiscoveryIntervalZone)*time.Second)
 	}
 
 	if !cfg.DiscoveryDisabledSubnet {
