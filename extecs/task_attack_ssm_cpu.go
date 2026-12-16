@@ -18,10 +18,9 @@ import (
 
 func NewEcsTaskStressCpuAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskStressCpuDescription, ssmCommandInvocation{
-		documentName:     "AWSFIS-Run-CPU-Stress",
-		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "FaultInjection",
-		getParameters:    getEcsTaskStressCpuParameters,
+		documentName:    "AWSFIS-Run-CPU-Stress",
+		documentVersion: "$DEFAULT",
+		getParameters:   getEcsTaskStressCpuParameters,
 	})
 }
 

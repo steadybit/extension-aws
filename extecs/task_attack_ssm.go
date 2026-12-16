@@ -38,6 +38,9 @@ const (
 
 	// commandGracePeriod covers the delivery of the command, the installation of dependencies and the cleanup, which all add to the attack duration.
 	commandGracePeriod = 2 * time.Minute
+
+	// stepNameToOutput is the step of the AWS owned AWSFIS-* documents that runs the attack. Its output is the one shown to the user.
+	stepNameToOutput = "FaultInjection"
 )
 
 type ecsTaskSsmAction struct {
@@ -86,7 +89,6 @@ type ssmCommandInvocation struct {
 	documentName              string
 	getParameters             func(action_kit_api.PrepareActionRequestBody) (map[string][]string, error)
 	updateHeartbeatParameters *func(map[string][]string) error
-	stepNameToOutput          string
 	// completesOnTaskStop is set for attacks that can make ECS stop the task. A stopping task is then the effect of the attack and not an error.
 	completesOnTaskStop bool
 }
@@ -243,12 +245,11 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 	}
 
 	output, err := client.GetCommandInvocation(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId})
-	invocationExists := !isErrInvocationDoesNotExist(err)
-	if err != nil && invocationExists {
+	if err != nil && !isErrInvocationDoesNotExist(err) {
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to get status for %s on ECS task %s", e.description.Label, state.TaskArn), err)
 	}
 
-	if invocationExists && hasEnded(output) {
+	if hasEnded(output) {
 		state.CommandEnded = true
 		rMsg, rErr := e.evaluateResultForCommand(ctx, client, state, output, false)
 		return &action_kit_api.StatusResult{Completed: true, Messages: rMsg, Error: rErr}, nil
@@ -269,7 +270,7 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		return nil, extension_kit.ToError(fmt.Sprintf("%s on ECS task %s did not end in time", e.description.Label, state.TaskArn), fmt.Errorf("SSM command (%s) is still running %s after the attack should have ended. The amazon-ssm-agent may no longer be running", state.CommandId, commandGracePeriod))
 	}
 
-	if !invocationExists {
+	if isErrInvocationDoesNotExist(err) {
 		return nil, nil
 	}
 
@@ -335,7 +336,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 	}
 	messages := utils.AppendInfof(nil, "SSM command (%s) using document %s(%s) ended with rc=%d and status %s", state.CommandId, e.ssmCommandInvocation.documentName, e.ssmCommandInvocation.documentVersion, output.ResponseCode, status)
 
-	stepOutput, err := client.GetCommandInvocation(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId, PluginName: &e.ssmCommandInvocation.stepNameToOutput})
+	stepOutput, err := client.GetCommandInvocation(ctx, &ssm.GetCommandInvocationInput{CommandId: &state.CommandId, InstanceId: &state.ManagedInstanceId, PluginName: new(stepNameToOutput)})
 	if err == nil {
 		if stepOutput.StandardOutputContent != nil {
 			messages = utils.AppendInfof(messages, "%s stdout:\n%s", state.CommandId, *stepOutput.StandardOutputContent)
@@ -344,7 +345,7 @@ func (e *ecsTaskSsmAction) evaluateResultForCommand(ctx context.Context, client 
 			messages = utils.AppendInfof(messages, "%s stderr:\n%s", state.CommandId, *stepOutput.StandardErrorContent)
 		}
 	} else {
-		messages = utils.AppendWarnf(messages, "Failed to read output for step %s: %v", e.ssmCommandInvocation.stepNameToOutput, err)
+		messages = utils.AppendWarnf(messages, "Failed to read output for step %s: %v", stepNameToOutput, err)
 	}
 
 	var resultError *action_kit_api.ActionKitError

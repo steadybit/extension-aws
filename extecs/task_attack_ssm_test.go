@@ -26,6 +26,7 @@ var (
 	mockApi = mockEcsTaskSsmApi{}
 
 	runningTask = describeTasksOutput("RUNNING", "RUNNING")
+	missingTask = &ecs.DescribeTasksOutput{Failures: []ecstypes.Failure{{Reason: new("MISSING")}}}
 
 	testSsmAction = &ecsTaskSsmAction{
 		ecsClientProvider: ecsClientProviderFor(runningTask, nil),
@@ -33,10 +34,9 @@ var (
 			return &mockApi, nil
 		},
 		ssmCommandInvocation: ssmCommandInvocation{
-			documentVersion:  "$LATEST",
-			documentName:     "MyDocument",
-			getParameters:    mockGetParameters,
-			stepNameToOutput: "step-0",
+			documentVersion: "$LATEST",
+			documentName:    "MyDocument",
+			getParameters:   mockGetParameters,
 		},
 	}
 
@@ -53,7 +53,6 @@ var (
 			documentVersion:           "$LATEST",
 			documentName:              "MyDocument",
 			getParameters:             mockGetParameters,
-			stepNameToOutput:          "step-0",
 			updateHeartbeatParameters: &updateTask,
 		},
 	}
@@ -220,11 +219,9 @@ func Test_ecsTaskSsmAction_Start(t *testing.T) {
 
 			if !tt.wantResultErr {
 				assert.Nilf(t, got.Error, "Start(bg, %v)", tt.state)
+				assert.WithinDuration(t, time.Now().Add(tt.state.Duration+commandGracePeriod), state.Deadline, 5*time.Second)
 			} else {
 				assert.NotNilf(t, got.Error, "Start(bg, %v)", tt.state)
-			}
-			if !tt.wantResultErr {
-				assert.WithinDuration(t, time.Now().Add(tt.state.Duration+commandGracePeriod), state.Deadline, 5*time.Second)
 			}
 			state.Deadline = time.Time{}
 			assert.Equalf(t, tt.wantState, state, "Start(bg, %v)", tt.state)
@@ -233,7 +230,6 @@ func Test_ecsTaskSsmAction_Start(t *testing.T) {
 }
 
 func Test_ecsTaskSsmAction_Start_should_not_send_command_if_task_is_not_running(t *testing.T) {
-	missing := &ecs.DescribeTasksOutput{Failures: []ecstypes.Failure{{Reason: new("MISSING")}}}
 	tests := []struct {
 		name          string
 		describeTasks *ecs.DescribeTasksOutput
@@ -243,7 +239,7 @@ func Test_ecsTaskSsmAction_Start_should_not_send_command_if_task_is_not_running(
 		{name: "stop requested", describeTasks: describeTasksOutput("RUNNING", "STOPPED")},
 		{name: "draining", describeTasks: describeTasksOutput("DEACTIVATING", "STOPPED")},
 		{name: "stopped", describeTasks: describeTasksOutput("STOPPED", "STOPPED")},
-		{name: "missing", describeTasks: missing},
+		{name: "missing", describeTasks: missingTask},
 		{name: "describe failed", describeErr: errors.New("test-error"), wantErr: true},
 		{name: "unexpected response", describeTasks: &ecs.DescribeTasksOutput{}, wantErr: true},
 	}
@@ -273,7 +269,6 @@ func Test_ecsTaskSsmAction_Start_should_not_send_command_if_task_is_not_running(
 // The managed instance is still registered in all cases, as the sidecar may not have deregistered it.
 func Test_ecsTaskSsmAction_Status_command_never_ends(t *testing.T) {
 	inProgress := &ssm.GetCommandInvocationOutput{Status: types.CommandInvocationStatusInProgress}
-	inTime := time.Now().Add(time.Hour)
 	tests := []struct {
 		name                 string
 		describeTasks        *ecs.DescribeTasksOutput
@@ -281,19 +276,19 @@ func Test_ecsTaskSsmAction_Status_command_never_ends(t *testing.T) {
 		commandInvocationErr error
 		completesOnTaskStop  bool
 		cancelErr            error
-		deadline             time.Time
+		deadlineExceeded     bool
 		wantErr              string
 		wantCompleted        bool
 	}{
-		{name: "should continue while draining", describeTasks: describeTasksOutput("DEACTIVATING", "STOPPED"), deadline: inTime},
-		{name: "should error on stopping task", describeTasks: describeTasksOutput("STOPPING", "STOPPED"), deadline: inTime, wantErr: "was stopped during"},
-		{name: "should error on missing task", describeTasks: &ecs.DescribeTasksOutput{Failures: []ecstypes.Failure{{Reason: new("MISSING")}}}, deadline: inTime, wantErr: "was stopped during"},
-		{name: "should complete on stopping task if caused by attack", describeTasks: describeTasksOutput("STOPPING", "STOPPED"), completesOnTaskStop: true, deadline: inTime, wantCompleted: true},
-		{name: "should complete even if cancel fails", describeTasks: describeTasksOutput("STOPPED", "STOPPED"), completesOnTaskStop: true, cancelErr: errors.New("test-error"), deadline: inTime, wantCompleted: true},
-		{name: "should error after deadline", describeTasks: runningTask, deadline: time.Now().Add(-time.Second), wantErr: "did not end in time"},
-		{name: "should error after deadline if invocation never showed up", describeTasks: runningTask, commandInvocationErr: &types.InvocationDoesNotExist{}, deadline: time.Now().Add(-time.Second), wantErr: "did not end in time"},
-		{name: "should continue if task can't be described", describeErr: errors.New("test-error"), deadline: inTime},
-		{name: "should error after deadline if task can't be described", describeErr: errors.New("test-error"), deadline: time.Now().Add(-time.Second), wantErr: "did not end in time"},
+		{name: "should continue while draining", describeTasks: describeTasksOutput("DEACTIVATING", "STOPPED")},
+		{name: "should error on stopping task", describeTasks: describeTasksOutput("STOPPING", "STOPPED"), wantErr: "was stopped during"},
+		{name: "should error on missing task", describeTasks: missingTask, wantErr: "was stopped during"},
+		{name: "should complete on stopping task if caused by attack", describeTasks: describeTasksOutput("STOPPING", "STOPPED"), completesOnTaskStop: true, wantCompleted: true},
+		{name: "should complete even if cancel fails", describeTasks: describeTasksOutput("STOPPED", "STOPPED"), completesOnTaskStop: true, cancelErr: errors.New("test-error"), wantCompleted: true},
+		{name: "should error after deadline", describeTasks: runningTask, deadlineExceeded: true, wantErr: "did not end in time"},
+		{name: "should error after deadline if invocation never showed up", describeTasks: runningTask, commandInvocationErr: &types.InvocationDoesNotExist{}, deadlineExceeded: true, wantErr: "did not end in time"},
+		{name: "should continue if task can't be described", describeErr: errors.New("test-error")},
+		{name: "should error after deadline if task can't be described", describeErr: errors.New("test-error"), deadlineExceeded: true, wantErr: "did not end in time"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -308,7 +303,10 @@ func Test_ecsTaskSsmAction_Status_command_never_ends(t *testing.T) {
 			action.ecsClientProvider = ecsClientProviderFor(tt.describeTasks, tt.describeErr)
 			action.ssmCommandInvocation.completesOnTaskStop = tt.completesOnTaskStop
 
-			state := TaskSsmActionState{CommandId: "command-0", Deadline: tt.deadline}
+			state := TaskSsmActionState{CommandId: "command-0", Deadline: time.Now().Add(time.Hour)}
+			if tt.deadlineExceeded {
+				state.Deadline = time.Now().Add(-time.Second)
+			}
 			got, err := action.Status(context.Background(), &state)
 
 			if tt.wantErr != "" {

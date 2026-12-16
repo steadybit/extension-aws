@@ -18,10 +18,9 @@ import (
 
 func NewEcsTaskStressMemoryAction() action_kit_sdk.Action[TaskSsmActionState] {
 	return newEcsTaskSsmAction(getEcsTaskStressMemoryDescription, ssmCommandInvocation{
-		documentName:     "AWSFIS-Run-Memory-Stress",
-		documentVersion:  "$DEFAULT",
-		stepNameToOutput: "FaultInjection",
-		getParameters:    getEcsTaskStressMemoryParameters,
+		documentName:    "AWSFIS-Run-Memory-Stress",
+		documentVersion: "$DEFAULT",
+		getParameters:   getEcsTaskStressMemoryParameters,
 	})
 }
 
