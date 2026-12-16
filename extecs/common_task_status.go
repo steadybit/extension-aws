@@ -28,7 +28,7 @@ func (s ecsTaskStatus) isShuttingDown() bool {
 	return s.last == "STOPPING" || s.last == "DEPROVISIONING" || s.last == "STOPPED"
 }
 
-func getEcsTaskStatus(ctx context.Context, client ecs.DescribeTasksAPIClient, clusterArn string, taskArn string) (ecsTaskStatus, error) {
+func getEcsTaskStatus(ctx context.Context, client ecs.DescribeTasksAPIClient, clusterArn, taskArn string) (ecsTaskStatus, error) {
 	output, err := client.DescribeTasks(ctx, &ecs.DescribeTasksInput{
 		Cluster: &clusterArn,
 		Tasks:   []string{taskArn},
