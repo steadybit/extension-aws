@@ -185,14 +185,8 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 	if err != nil {
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to describe ECS task \"%s\"", state.TaskArn), err)
 	}
-	if status.last != "RUNNING" || status.desired == "STOPPED" {
-		return &action_kit_api.StartResult{
-			Error: &action_kit_api.ActionKitError{
-				Title:  "Task not running",
-				Detail: new(fmt.Sprintf("State of task %s was %s (desired state: %s).", state.TaskArn, status.last, status.desired)),
-				Status: extutil.Ptr(action_kit_api.Failed),
-			},
-		}, nil
+	if !status.isRunning() {
+		return &action_kit_api.StartResult{Error: newTaskNotRunningError(state.TaskArn, status)}, nil
 	}
 
 	output, err := client.SendCommand(ctx, &ssm.SendCommandInput{
@@ -384,38 +378,12 @@ func (e *ecsTaskSsmAction) findManagedInstance(ctx context.Context, client ecsTa
 	}
 }
 
-type ecsTaskStatus struct {
-	last    string
-	desired string
-}
-
-// isShuttingDown is false for DEACTIVATING: the containers, including the SSM agent, keep running while the task is removed from its load balancer.
-func (s ecsTaskStatus) isShuttingDown() bool {
-	return s.last == "STOPPING" || s.last == "DEPROVISIONING" || s.last == "STOPPED"
-}
-
 func (e *ecsTaskSsmAction) getTaskStatus(ctx context.Context, state *TaskSsmActionState) (ecsTaskStatus, error) {
 	client, err := e.ecsClientProvider(state.Account, state.Region, state.DiscoveredByRole)
 	if err != nil {
 		return ecsTaskStatus{}, err
 	}
-
-	output, err := client.DescribeTasks(ctx, &ecs.DescribeTasksInput{
-		Cluster: &state.ClusterArn,
-		Tasks:   []string{state.TaskArn},
-	})
-	if err != nil {
-		return ecsTaskStatus{}, err
-	}
-
-	if len(output.Tasks) == 1 {
-		return ecsTaskStatus{last: aws.ToString(output.Tasks[0].LastStatus), desired: aws.ToString(output.Tasks[0].DesiredStatus)}, nil
-	}
-	// ECS forgets stopped tasks after a while.
-	if len(output.Failures) == 1 && aws.ToString(output.Failures[0].Reason) == "MISSING" {
-		return ecsTaskStatus{last: "STOPPED", desired: "STOPPED"}, nil
-	}
-	return ecsTaskStatus{}, fmt.Errorf("unexpected response: %d tasks, %d failures", len(output.Tasks), len(output.Failures))
+	return getEcsTaskStatus(ctx, client, state.ClusterArn, state.TaskArn)
 }
 
 func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {

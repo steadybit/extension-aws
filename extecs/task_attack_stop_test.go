@@ -119,34 +119,41 @@ func TestEcsTaskStopAction_Start(t *testing.T) {
 	api.AssertExpectations(t)
 }
 
-func TestEcsTaskStopAction_Start_already_stopped_task(t *testing.T) {
-	// Given
-	api := new(ecsClientApiMock)
-	api.On("DescribeTasks", mock.Anything, mock.Anything).Return(&ecs.DescribeTasksOutput{
-		Tasks: []types.Task{
-			{
-				LastStatus: new("STOPPED"),
-			},
-		},
-	})
+func TestEcsTaskStopAction_Start_should_not_stop_task_that_is_not_running(t *testing.T) {
+	tests := []struct {
+		name          string
+		describeTasks *ecs.DescribeTasksOutput
+		wantErr       string
+	}{
+		{name: "stop requested", describeTasks: describeTasksOutput("RUNNING", "STOPPED")},
+		{name: "stopped", describeTasks: describeTasksOutput("STOPPED", "STOPPED")},
+		{name: "missing", describeTasks: missingTask},
+		{name: "unexpected response", describeTasks: &ecs.DescribeTasksOutput{}, wantErr: "Failed to describe ECS task \"my-task-arn\""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := new(ecsClientApiMock)
+			api.On("DescribeTasks", mock.Anything, mock.Anything).Return(tt.describeTasks)
+			action := ecsTaskStopAction{clientProvider: func(account string, region string, role *string) (ecsTaskStopApi, error) {
+				return api, nil
+			}}
 
-	action := ecsTaskStopAction{clientProvider: func(account string, region string, role *string) (ecsTaskStopApi, error) {
-		return api, nil
-	}}
+			result, err := action.Start(context.Background(), &TaskStopState{
+				Account:    "42",
+				ClusterArn: "my-cluster-arn",
+				TaskArn:    "my-task-arn",
+			})
 
-	// When
-	result, err := action.Start(context.Background(), &TaskStopState{
-		Account:    "42",
-		ClusterArn: "my-cluster-arn",
-		TaskArn:    "my-task-arn",
-	})
-
-	// Then
-	assert.NoError(t, err)
-	assert.NotNil(t, result)
-	assert.Equal(t, "Task not running", result.Error.Title)
-
-	api.AssertExpectations(t)
+			if tt.wantErr != "" {
+				require.ErrorContains(t, err, tt.wantErr)
+			} else {
+				require.NoError(t, err)
+				require.NotNil(t, result)
+				assert.Equal(t, "Task not running", result.Error.Title)
+			}
+			api.AssertNotCalled(t, "StopTask", mock.Anything, mock.Anything)
+		})
+	}
 }
 
 func TestEcsTaskStopActionForwardsError(t *testing.T) {
