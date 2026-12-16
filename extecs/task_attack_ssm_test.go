@@ -303,7 +303,7 @@ func Test_ecsTaskSsmAction_Status_command_never_ends(t *testing.T) {
 			action.ecsClientProvider = ecsClientProviderFor(tt.describeTasks, tt.describeErr)
 			action.ssmCommandInvocation.completesOnTaskStop = tt.completesOnTaskStop
 
-			state := TaskSsmActionState{CommandId: "command-0", Deadline: time.Now().Add(time.Hour)}
+			state := TaskSsmActionState{CommandId: "command-0", ClusterArn: "cluster-0", Deadline: time.Now().Add(time.Hour)}
 			if tt.deadlineExceeded {
 				state.Deadline = time.Now().Add(-time.Second)
 			}
@@ -322,6 +322,24 @@ func Test_ecsTaskSsmAction_Status_command_never_ends(t *testing.T) {
 			}
 		})
 	}
+}
+
+func Test_ecsTaskSsmAction_Status_should_continue_attack_started_by_previous_version(t *testing.T) {
+	api := &mockEcsTaskSsmApi{}
+	api.On("GetCommandInvocation", mock.Anything, mock.Anything, mock.Anything).Return(&ssm.GetCommandInvocationOutput{Status: types.CommandInvocationStatusInProgress}, nil)
+	api.On("DescribeInstanceInformation", mock.Anything, mock.Anything, mock.Anything).Return(&ssm.DescribeInstanceInformationOutput{
+		InstanceInformationList: []types.InstanceInformation{{InstanceId: new("mi-0")}},
+	}, nil)
+	action := *testSsmAction
+	action.clientProvider = func(string, string, *string) (ecsTaskSsmApi, error) { return api, nil }
+	action.ecsClientProvider = ecsClientProviderFor(missingTask, nil)
+
+	state := TaskSsmActionState{CommandId: "command-0"}
+	got, err := action.Status(context.Background(), &state)
+
+	require.NoError(t, err)
+	assert.Nil(t, got)
+	assert.False(t, state.CommandEnded)
 }
 
 func Test_ecsTaskSsmAction_Status(t *testing.T) {

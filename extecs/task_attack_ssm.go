@@ -198,7 +198,7 @@ func (e *ecsTaskSsmAction) Start(ctx context.Context, state *TaskSsmActionState)
 		return &action_kit_api.StartResult{
 			Error: &action_kit_api.ActionKitError{
 				Title:  "Task not running",
-				Detail: new(fmt.Sprintf("State of task %s was %s (desired state: %s)", state.TaskArn, status.last, status.desired)),
+				Detail: new(fmt.Sprintf("State of task %s was %s (desired state: %s).", state.TaskArn, status.last, status.desired)),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			},
 		}, nil
@@ -257,7 +257,10 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 
 	// A command is stuck "InProgress" until its own timeout of several hours once the SSM agent is gone. The managed instance can't be relied on to notice this,
 	// as it stays registered unless the sidecar deregisters it.
-	if status, err := e.getTaskStatus(ctx, state); err != nil {
+	// The state of an attack started by an extension version without these checks has neither a cluster nor a deadline.
+	if state.ClusterArn == "" {
+		log.Debug().Msgf("No cluster known for ECS task %s, can't check if it is still running", state.TaskArn)
+	} else if status, err := e.getTaskStatus(ctx, state); err != nil {
 		log.Warn().Err(err).Msgf("Failed to describe ECS task %s, can't check if it is still running", state.TaskArn)
 	} else if status.isShuttingDown() {
 		if e.ssmCommandInvocation.completesOnTaskStop {
@@ -266,7 +269,7 @@ func (e *ecsTaskSsmAction) Status(ctx context.Context, state *TaskSsmActionState
 		return nil, extension_kit.ToError(fmt.Sprintf("ECS task %s was stopped during %s", state.TaskArn, e.description.Label), fmt.Errorf("state of the task is %s", status.last))
 	}
 
-	if time.Now().After(state.Deadline) {
+	if !state.Deadline.IsZero() && time.Now().After(state.Deadline) {
 		return nil, extension_kit.ToError(fmt.Sprintf("%s on ECS task %s did not end in time", e.description.Label, state.TaskArn), fmt.Errorf("SSM command (%s) is still running %s after the attack should have ended. The amazon-ssm-agent may no longer be running", state.CommandId, commandGracePeriod))
 	}
 
