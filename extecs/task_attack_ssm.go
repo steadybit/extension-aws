@@ -29,8 +29,9 @@ import (
 )
 
 const (
-	// heartbeatInterval has to be well below the 60 seconds after which the AWS owned AWSFIS-* documents end an attack without a heartbeat.
-	heartbeatInterval = 30 * time.Second
+	// The AWS owned AWSFIS-* documents end an attack 60 seconds after the last heartbeat. The interval and the timeout leave room for one failed heartbeat.
+	heartbeatInterval = 20 * time.Second
+	heartbeatTimeout  = 10 * time.Second
 
 	// commandGracePeriod covers the delivery of the command, the installation of dependencies and the cleanup, which all add to the attack duration.
 	commandGracePeriod = 2 * time.Minute
@@ -419,7 +420,8 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 					log.Warn().Err(err).Msgf("Failed to update heartbeat parameters for ECS task %s", state.TaskArn)
 					return
 				}
-				_, err = client.SendCommand(ctx, &ssm.SendCommandInput{
+				sendCtx, cancelSend := context.WithTimeout(ctx, heartbeatTimeout)
+				_, err = client.SendCommand(sendCtx, &ssm.SendCommandInput{
 					DocumentName:    &e.ssmCommandInvocation.documentName,
 					DocumentVersion: &e.ssmCommandInvocation.documentVersion,
 					InstanceIds:     []string{state.ManagedInstanceId},
@@ -427,6 +429,7 @@ func (e *ecsTaskSsmAction) startHeartbeat(state *TaskSsmActionState) {
 					Comment:         new(shorten(state.Comment+" heartbeat", 100)),
 					TimeoutSeconds:  new(int32(30)),
 				})
+				cancelSend()
 				if err != nil {
 					log.Warn().Err(err).Msgf("Failed to send heartbeat command to ECS task %s", state.TaskArn)
 				}

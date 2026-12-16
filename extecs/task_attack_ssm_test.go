@@ -515,7 +515,7 @@ func Test_ecsTaskSsmActionHeartbeat(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		action, callCounts := newActionWithHeartbeat(t)
 		state := TaskSsmActionState{
-			Duration:   100 * time.Second,
+			Duration:   90 * time.Second,
 			Parameters: map[string][]string{fisActionStateParameterName: {newFisActionStateParameter("test")}},
 		}
 
@@ -523,14 +523,14 @@ func Test_ecsTaskSsmActionHeartbeat(t *testing.T) {
 		require.NoError(t, err)
 		time.Sleep(state.Duration)
 		synctest.Wait()
-		assert.Equal(t, []int{1, 2, 3, 4}, *callCounts)
+		assert.Equal(t, []int{1, 2, 3, 4, 5}, *callCounts, "should continue after the heartbeat that hangs")
 
 		state.CommandEnded = true
 		_, err = action.Stop(context.Background(), &state)
 		require.NoError(t, err)
 		time.Sleep(time.Hour)
 		synctest.Wait()
-		assert.Len(t, *callCounts, 4)
+		assert.Len(t, *callCounts, 5)
 	})
 }
 
@@ -538,7 +538,7 @@ func Test_ecsTaskSsmActionHeartbeat_should_end_at_deadline_if_never_stopped(t *t
 	synctest.Test(t, func(t *testing.T) {
 		action, callCounts := newActionWithHeartbeat(t)
 		state := TaskSsmActionState{
-			Duration:   100 * time.Second,
+			Duration:   90 * time.Second,
 			Parameters: map[string][]string{fisActionStateParameterName: {newFisActionStateParameter("test")}},
 		}
 
@@ -550,6 +550,8 @@ func Test_ecsTaskSsmActionHeartbeat_should_end_at_deadline_if_never_stopped(t *t
 	})
 }
 
+const hangingCallCount = 3
+
 func newActionWithHeartbeat(t *testing.T) (*ecsTaskSsmAction, *[]int) {
 	callCounts := &[]int{}
 	api := &mockEcsTaskSsmApi{}
@@ -557,6 +559,9 @@ func newActionWithHeartbeat(t *testing.T) (*ecsTaskSsmAction, *[]int) {
 		var actionState fisActionState
 		assert.NoError(t, json.Unmarshal([]byte(args.Get(1).(*ssm.SendCommandInput).Parameters[fisActionStateParameterName][0]), &actionState))
 		*callCounts = append(*callCounts, actionState.CallCount)
+		if actionState.CallCount == hangingCallCount {
+			<-args.Get(0).(context.Context).Done()
+		}
 	}).Return(&ssm.SendCommandOutput{Command: &types.Command{CommandId: new("command-0")}}, nil)
 
 	action := *testSsmAction
