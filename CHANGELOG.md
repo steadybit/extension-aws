@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.5.4
 
 - fix: when the availability zones or VPCs can't be refreshed, the last known ones are kept, so availability zone targets, `aws.zone.id` and `aws.vpc.name` no longer disappear until the next successful refresh. If no zones are known yet, the availability zone discovery reports an error instead of an empty list
 - fix: an ECS task attack that is stopped before its duration ends (e.g. because a check failed or the run was canceled) is reported as canceled instead of errored
@@ -8,6 +8,19 @@
 - fix: ECS task attacks using the SSM agent no longer keep running for hours if the task is stopped or the SSM agent is gone. They don't start on a task that is already being stopped, report an error if the task is stopped during the attack ("Stop process" completes instead), and end with an error if the SSM command is still running 2 minutes after the attack duration
 - fix: the ECS task attacks "Block traffic", "Block DNS", "Delay outgoing traffic" and "Drop outgoing traffic" no longer end with an error after about 60 seconds if their duration is longer
 - fix: the ECS task attack "Stop task" reports "Task not running" if ECS is already stopping the task or no longer knows it, instead of reporting success or an AWS error
+
+### Dependency updates
+
+- github.com/aws/aws-sdk-go-v2/* (34 modules)
+- github.com/aws/smithy-go v1.28.13 → v1.29.0
+- github.com/steadybit/action-kit/go/action_kit_test v1.4.17 → v1.4.18
+- github.com/steadybit/discovery-kit/go/discovery_kit_api v1.8.0 → v1.9.0
+- golang.org/x/crypto v0.59.0 → v0.60.0
+- golang.org/x/net v0.63.0 → v0.64.0
+- k8s.io/api v0.37.2 → v0.37.3
+- k8s.io/apimachinery v0.37.2 → v0.37.3
+- k8s.io/client-go v0.37.2 → v0.37.3
+- k8s.io/streaming v0.37.2 → v0.37.3
 
 ## v2.5.3
 
