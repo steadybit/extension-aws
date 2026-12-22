@@ -40,6 +40,13 @@ type TableThrottleAttackState struct {
 
 	TargetReadCapacity  int64
 	TargetWriteCapacity int64
+
+	// ThrottleRequested is set once AWS accepted the reduced capacity.
+	ThrottleRequested bool
+	// ThrottleReported is set once the step reported that AWS applied the reduced capacity.
+	ThrottleReported bool
+	// ReadFailures counts the reads of the table that failed in a row.
+	ReadFailures int
 }
 
 type AppAutoScalingApi interface {
