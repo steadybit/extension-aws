@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
 	"github.com/steadybit/extension-aws/v2/utils"
@@ -126,6 +127,7 @@ func (e *ec2InstanceStateAction) Start(ctx context.Context, state *InstanceState
 	}
 
 	instanceIds := []string{state.InstanceId}
+	var changes []types.InstanceStateChange
 
 	if state.Action == "reboot" {
 		in := ec2.RebootInstancesInput{
@@ -137,23 +139,39 @@ func (e *ec2InstanceStateAction) Start(ctx context.Context, state *InstanceState
 			InstanceIds: instanceIds,
 			Hibernate:   new(false),
 		}
-		_, err = client.StopInstances(ctx, &in)
+		var output *ec2.StopInstancesOutput
+		output, err = client.StopInstances(ctx, &in)
+		if output != nil {
+			changes = output.StoppingInstances
+		}
 	} else if state.Action == "hibernate" {
 		in := ec2.StopInstancesInput{
 			InstanceIds: instanceIds,
 			Hibernate:   new(true),
 		}
-		_, err = client.StopInstances(ctx, &in)
+		var output *ec2.StopInstancesOutput
+		output, err = client.StopInstances(ctx, &in)
+		if output != nil {
+			changes = output.StoppingInstances
+		}
 	} else if state.Action == "terminate" {
 		in := ec2.TerminateInstancesInput{
 			InstanceIds: instanceIds,
 		}
-		_, err = client.TerminateInstances(ctx, &in)
+		var output *ec2.TerminateInstancesOutput
+		output, err = client.TerminateInstances(ctx, &in)
+		if output != nil {
+			changes = output.TerminatingInstances
+		}
 	} else if state.Action == "start" {
 		in := ec2.StartInstancesInput{
 			InstanceIds: instanceIds,
 		}
-		_, err = client.StartInstances(ctx, &in)
+		var output *ec2.StartInstancesOutput
+		output, err = client.StartInstances(ctx, &in)
+		if output != nil {
+			changes = output.StartingInstances
+		}
 	} else {
 		return nil, extension_kit.ToError(fmt.Sprintf("Unknown state change attack \"%s\" for instance \"%s\"", state.Action, state.InstanceId), nil)
 	}
@@ -162,7 +180,12 @@ func (e *ec2InstanceStateAction) Start(ctx context.Context, state *InstanceState
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute state change attack \"%s\" on instance \"%s\"", state.Action, state.InstanceId), err)
 	}
 
-	return nil, nil
+	// AWS reports no state for a reboot.
+	messages := utils.AppendInstanceStateChanges(nil, changes)
+	if messages == nil {
+		return nil, nil
+	}
+	return &action_kit_api.StartResult{Messages: messages}, nil
 }
 
 func defaultClientProviderInstanceState(account string, region string, role *string) (ec2InstanceStateChangeApi, error) {

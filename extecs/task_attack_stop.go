@@ -6,6 +6,7 @@ package extecs
 import (
 	"context"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
@@ -91,7 +92,7 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 		return &action_kit_api.StartResult{Error: newTaskNotRunningError(state.TaskArn, status)}, nil
 	}
 
-	_, err = client.StopTask(ctx, &ecs.StopTaskInput{
+	output, err := client.StopTask(ctx, &ecs.StopTaskInput{
 		Cluster: &state.ClusterArn,
 		Task:    &state.TaskArn,
 	})
@@ -99,7 +100,13 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop ECS task \"%s\"", state.TaskArn), err)
 	}
 
-	return nil, nil
+	reported := ""
+	if output != nil && output.Task != nil {
+		reported = fmt.Sprintf("; AWS reports the status \"%s\" and the desired status \"%s\"", aws.ToString(output.Task.LastStatus), aws.ToString(output.Task.DesiredStatus))
+	}
+	return &action_kit_api.StartResult{
+		Messages: utils.AppendInfof(nil, "Stop of ECS task %s triggered%s", state.TaskArn, reported),
+	}, nil
 }
 
 func defaultTaskStopClientProvider(account string, region string, role *string) (ecsTaskStopApi, error) {

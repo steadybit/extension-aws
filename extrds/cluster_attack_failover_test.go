@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"github.com/aws/aws-sdk-go-v2/service/rds"
+	"github.com/aws/aws-sdk-go-v2/service/rds/types"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/extension-kit/extutil"
 	"github.com/stretchr/testify/assert"
@@ -46,7 +47,7 @@ func TestStartClusterFailover(t *testing.T) {
 	api.On("FailoverDBCluster", mock.Anything, mock.MatchedBy(func(params *rds.FailoverDBClusterInput) bool {
 		require.Equal(t, "dev-db", *params.DBClusterIdentifier)
 		return true
-	}), mock.Anything).Return(nil, nil)
+	}), mock.Anything).Return(&rds.FailoverDBClusterOutput{DBCluster: &types.DBCluster{Status: new("failing-over")}}, nil)
 	state := RdsClusterAttackState{
 		DBClusterIdentifier: "dev-db",
 		Account:             "42",
@@ -57,11 +58,13 @@ func TestStartClusterFailover(t *testing.T) {
 	}}
 
 	// When
-	_, err := action.Start(context.Background(), &state)
+	result, err := action.Start(context.Background(), &state)
 
 	// Then
 	assert.NoError(t, err)
 	api.AssertExpectations(t)
+	require.NotNil(t, result)
+	assert.Equal(t, `Database cluster dev-db failover triggered; AWS reports the cluster status "failing-over"`, (*result.Messages)[0].Message)
 }
 
 func TestStartClusterFailoverForwardFailoverError(t *testing.T) {

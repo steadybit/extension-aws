@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/extension-aws/v2/utils"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extutil"
@@ -72,15 +73,19 @@ func (f rdsInstanceStopAttack) Start(ctx context.Context, state *RdsInstanceAtta
 		DBInstanceIdentifier: &state.DBInstanceIdentifier,
 	}
 
-	_, err = client.StopDBInstance(ctx, &input)
+	output, err := client.StopDBInstance(ctx, &input)
 	if err != nil {
 		return nil, extension_kit.ToError("Failed to stop database instance", err)
 	}
 
+	status := ""
+	if output != nil && output.DBInstance != nil {
+		status = utils.ReportedStatus("instance", output.DBInstance.DBInstanceStatus)
+	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("Database instance %s stopped", state.DBInstanceIdentifier),
+			Message: fmt.Sprintf("Database instance %s stop triggered%s", state.DBInstanceIdentifier, status),
 		}},
 	}, nil
 }

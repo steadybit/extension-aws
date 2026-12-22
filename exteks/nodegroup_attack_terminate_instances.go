@@ -192,15 +192,15 @@ func (a *eksNodegroupTerminateInstancesAttack) Start(ctx context.Context, state 
 	if err != nil {
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to initialize EC2 client for AWS account %s", state.Account), err)
 	}
-	_, err = ec2Client.TerminateInstances(ctx, &ec2.TerminateInstancesInput{InstanceIds: state.InstanceIds})
+	output, err := ec2Client.TerminateInstances(ctx, &ec2.TerminateInstancesInput{InstanceIds: state.InstanceIds})
 	if err != nil {
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to terminate EKS node group instances %v", state.InstanceIds), err)
 	}
-	return &action_kit_api.StartResult{
-		Messages: new([]action_kit_api.Message{{
-			Level: extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("Termination requested for %d instance(s) in EKS node group %s/%s: %v. The underlying Auto Scaling group will replace them.",
-				len(state.InstanceIds), state.ClusterName, state.NodegroupName, state.InstanceIds),
-		}}),
-	}, nil
+	messages := utils.AppendInfof(nil,
+		"Termination requested for %d instance(s) in EKS node group %s/%s: %v. The underlying Auto Scaling group will replace them.",
+		len(state.InstanceIds), state.ClusterName, state.NodegroupName, state.InstanceIds)
+	if output != nil {
+		messages = utils.AppendInstanceStateChanges(messages, output.TerminatingInstances)
+	}
+	return &action_kit_api.StartResult{Messages: messages}, nil
 }

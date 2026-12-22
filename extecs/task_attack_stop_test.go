@@ -82,7 +82,10 @@ func (m *ecsClientApiMock) DescribeTasks(ctx context.Context, params *ecs.Descri
 
 func (m *ecsClientApiMock) StopTask(ctx context.Context, params *ecs.StopTaskInput, optFns ...func(*ecs.Options)) (*ecs.StopTaskOutput, error) {
 	args := m.Called(ctx, params)
-	return nil, args.Error(1)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*ecs.StopTaskOutput), args.Error(1)
 }
 
 func TestEcsTaskStopAction_Start(t *testing.T) {
@@ -92,7 +95,7 @@ func TestEcsTaskStopAction_Start(t *testing.T) {
 		require.Equal(t, "my-task-arn", *params.Task)
 		require.Equal(t, "my-cluster-arn", *params.Cluster)
 		return true
-	})).Return(nil, nil)
+	})).Return(&ecs.StopTaskOutput{Task: &types.Task{LastStatus: new("RUNNING"), DesiredStatus: new("STOPPED")}}, nil)
 	api.On("DescribeTasks", mock.Anything, mock.Anything).Return(&ecs.DescribeTasksOutput{
 		Tasks: []types.Task{
 			{
@@ -114,7 +117,8 @@ func TestEcsTaskStopAction_Start(t *testing.T) {
 
 	// Then
 	assert.NoError(t, err)
-	assert.Nil(t, result)
+	require.NotNil(t, result)
+	assert.Equal(t, `Stop of ECS task my-task-arn triggered; AWS reports the status "RUNNING" and the desired status "STOPPED"`, (*result.Messages)[0].Message)
 
 	api.AssertExpectations(t)
 }

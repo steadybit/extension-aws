@@ -51,7 +51,7 @@ func TestStartRebootBroker(t *testing.T) {
 		require.Equal(t, "arn", *params.ClusterArn)
 		require.Equal(t, []string{"1"}, params.BrokerIds)
 		return true
-	}), mock.Anything).Return(nil, nil)
+	}), mock.Anything).Return(&kafka.RebootBrokerOutput{ClusterOperationArn: new("arn:op")}, nil)
 	state := KafkaAttackState{
 		ClusterName: "test",
 		ClusterARN:  "arn",
@@ -65,11 +65,13 @@ func TestStartRebootBroker(t *testing.T) {
 	}}
 
 	// When
-	_, err := action.Start(context.Background(), &state)
+	result, err := action.Start(context.Background(), &state)
 
 	// Then
 	assert.NoError(t, err)
 	api.AssertExpectations(t)
+	require.NotNil(t, result)
+	assert.Equal(t, "MSK Kafka cluster test broker 1 reboot triggered; AWS runs it as cluster operation arn:op", (*result.Messages)[0].Message)
 }
 
 func TestStartClusterFailoverForwardFailoverError(t *testing.T) {

@@ -5,6 +5,9 @@
 - fix: the DynamoDB attack "Change read/write table capacity" reports that the table is throttled only once AWS has applied the reduced capacity, instead of as soon as AWS accepted the request
 - fix: on stop, the DynamoDB attack "Change read/write table capacity" waits up to 20 seconds until AWS has restored the capacity. If it isn't restored by then, the attack reports an error, so the agent retries the stop
 - fix: stopping the DynamoDB attack "Change read/write table capacity" while AWS is still applying the reduced capacity waits for that change before it restores the capacity, instead of failing
+- fix: attacks that only trigger a change in AWS report what AWS answered: the EC2 instance states before and after the request ("Change instance state", "Trigger EKS node group instance termination"), the current status ("Trigger DB cluster failover", "Trigger DB instance reboot", "Trigger DB instance stop", "Trigger ElastiCache failover", "Stop task") or the cluster operation ("Trigger MSK broker reboot"). They still don't wait for the change
+- fix: "Change instance state" and "Trigger EKS node group instance termination" log a warning if an instance was already in the requested state, so the request changed nothing
+- fix: "Trigger DB instance stop" reports that the stop is triggered, not that the instance is stopped
 
 ## v2.5.4
 

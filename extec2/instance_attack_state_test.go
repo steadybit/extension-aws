@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extutil"
@@ -92,12 +93,18 @@ type ec2ClientApiMock struct {
 
 func (m *ec2ClientApiMock) StopInstances(ctx context.Context, params *ec2.StopInstancesInput, _ ...func(*ec2.Options)) (*ec2.StopInstancesOutput, error) {
 	args := m.Called(ctx, params)
-	return nil, args.Error(1)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*ec2.StopInstancesOutput), args.Error(1)
 }
 
 func (m *ec2ClientApiMock) TerminateInstances(ctx context.Context, params *ec2.TerminateInstancesInput, _ ...func(*ec2.Options)) (*ec2.TerminateInstancesOutput, error) {
 	args := m.Called(ctx, params)
-	return nil, args.Error(1)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*ec2.TerminateInstancesOutput), args.Error(1)
 }
 
 func (m *ec2ClientApiMock) RebootInstances(ctx context.Context, params *ec2.RebootInstancesInput, _ ...func(*ec2.Options)) (*ec2.RebootInstancesOutput, error) {
@@ -107,7 +114,10 @@ func (m *ec2ClientApiMock) RebootInstances(ctx context.Context, params *ec2.Rebo
 
 func (m *ec2ClientApiMock) StartInstances(ctx context.Context, params *ec2.StartInstancesInput, optFns ...func(*ec2.Options)) (*ec2.StartInstancesOutput, error) {
 	args := m.Called(ctx, params)
-	return nil, args.Error(1)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*ec2.StartInstancesOutput), args.Error(1)
 }
 
 func TestEc2InstanceStateAction_Stop(t *testing.T) {
@@ -289,4 +299,42 @@ func TestEc2InstanceStateAction_UnknownAction(t *testing.T) {
 	assert.Nil(t, result)
 
 	api.AssertExpectations(t)
+}
+
+func TestEc2InstanceStateAction_reportsStateChange(t *testing.T) {
+	change := func(before, now types.InstanceStateName) []types.InstanceStateChange {
+		return []types.InstanceStateChange{{
+			InstanceId:    new("dev-worker-1"),
+			PreviousState: &types.InstanceState{Name: before},
+			CurrentState:  &types.InstanceState{Name: now},
+		}}
+	}
+	tests := []struct {
+		action  string
+		call    string
+		output  any
+		level   action_kit_api.MessageLevel
+		message string
+	}{
+		{"stop", "StopInstances", &ec2.StopInstancesOutput{StoppingInstances: change("running", "stopping")}, action_kit_api.Info, `EC2 instance dev-worker-1 changed from "running" to "stopping".`},
+		{"hibernate", "StopInstances", &ec2.StopInstancesOutput{StoppingInstances: change("stopped", "stopped")}, action_kit_api.Warn, `EC2 instance dev-worker-1 was already in state "stopped"; the request changed nothing.`},
+		{"terminate", "TerminateInstances", &ec2.TerminateInstancesOutput{TerminatingInstances: change("running", "shutting-down")}, action_kit_api.Info, `EC2 instance dev-worker-1 changed from "running" to "shutting-down".`},
+		{"start", "StartInstances", &ec2.StartInstancesOutput{StartingInstances: change("stopped", "pending")}, action_kit_api.Info, `EC2 instance dev-worker-1 changed from "stopped" to "pending".`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.action, func(t *testing.T) {
+			api := new(ec2ClientApiMock)
+			api.On(tt.call, mock.Anything, mock.Anything).Return(tt.output, nil)
+			action := ec2InstanceStateAction{clientProvider: func(account string, region string, role *string) (ec2InstanceStateChangeApi, error) {
+				return api, nil
+			}}
+
+			result, err := action.Start(context.Background(), &InstanceStateChangeState{InstanceId: "dev-worker-1", Action: tt.action})
+
+			require.NoError(t, err)
+			require.Len(t, *result.Messages, 1)
+			assert.Equal(t, tt.level, *(*result.Messages)[0].Level)
+			assert.Equal(t, tt.message, (*result.Messages)[0].Message)
+		})
+	}
 }
