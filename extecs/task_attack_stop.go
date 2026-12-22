@@ -102,7 +102,10 @@ func (e *ecsTaskStopAction) Start(ctx context.Context, state *TaskStopState) (*a
 
 	reported := ""
 	if output != nil && output.Task != nil {
-		reported = fmt.Sprintf("; AWS reports the status \"%s\" and the desired status \"%s\"", aws.ToString(output.Task.LastStatus), aws.ToString(output.Task.DesiredStatus))
+		last, desired := aws.ToString(output.Task.LastStatus), aws.ToString(output.Task.DesiredStatus)
+		if last != "" && desired != "" {
+			reported = fmt.Sprintf("; AWS reports the status \"%s\" and the desired status \"%s\"", last, desired)
+		}
 	}
 	return &action_kit_api.StartResult{
 		Messages: utils.AppendInfof(nil, "Stop of ECS task %s triggered%s", state.TaskArn, reported),

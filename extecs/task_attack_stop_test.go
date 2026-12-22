@@ -192,3 +192,28 @@ func TestEcsTaskStopActionForwardsError(t *testing.T) {
 
 	api.AssertExpectations(t)
 }
+
+func TestEcsTaskStopAction_Start_leavesOutMissingStatus(t *testing.T) {
+	outputs := map[string]*ecs.StopTaskOutput{
+		"no task":           {},
+		"no status":         {Task: &types.Task{DesiredStatus: new("STOPPED")}},
+		"no desired status": {Task: &types.Task{LastStatus: new("RUNNING")}},
+	}
+	for name, output := range outputs {
+		t.Run(name, func(t *testing.T) {
+			api := new(ecsClientApiMock)
+			api.On("StopTask", mock.Anything, mock.Anything).Return(output, nil)
+			api.On("DescribeTasks", mock.Anything, mock.Anything).Return(&ecs.DescribeTasksOutput{
+				Tasks: []types.Task{{LastStatus: new("RUNNING")}},
+			})
+			action := ecsTaskStopAction{clientProvider: func(account string, region string, role *string) (ecsTaskStopApi, error) {
+				return api, nil
+			}}
+
+			result, err := action.Start(context.Background(), &TaskStopState{ClusterArn: "my-cluster-arn", TaskArn: "my-task-arn"})
+
+			require.NoError(t, err)
+			assert.Equal(t, "Stop of ECS task my-task-arn triggered", (*result.Messages)[0].Message)
+		})
+	}
+}
