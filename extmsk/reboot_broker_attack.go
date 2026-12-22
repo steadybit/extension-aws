@@ -74,14 +74,18 @@ func (f mskRebootBrokerAttack) Start(ctx context.Context, state *KafkaAttackStat
 		ClusterArn: &state.ClusterARN,
 		BrokerIds:  []string{state.BrokerID},
 	}
-	_, err = client.RebootBroker(ctx, &input)
+	output, err := client.RebootBroker(ctx, &input)
 	if err != nil {
 		return nil, extension_kit.ToError("Failed to trigger kafka broker reboot", err)
+	}
+	operation := ""
+	if output != nil && output.ClusterOperationArn != nil {
+		operation = fmt.Sprintf("; AWS runs it as cluster operation %s", *output.ClusterOperationArn)
 	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("MSK Kafka cluster %s broker %s reboot triggered", state.ClusterName, state.BrokerID),
+			Message: fmt.Sprintf("MSK Kafka cluster %s broker %s reboot triggered%s", state.ClusterName, state.BrokerID, operation),
 		}},
 	}, nil
 

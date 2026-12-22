@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/extension-aws/v2/utils"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extutil"
@@ -79,14 +80,18 @@ func (f rdsInstanceRebootAttack) Start(ctx context.Context, state *RdsInstanceAt
 		DBInstanceIdentifier: &state.DBInstanceIdentifier,
 		ForceFailover:        &state.ForceFailover,
 	}
-	_, err = client.RebootDBInstance(ctx, &input)
+	output, err := client.RebootDBInstance(ctx, &input)
 	if err != nil {
 		return nil, extension_kit.ToError("Failed to reboot database instance", err)
+	}
+	status := ""
+	if output != nil && output.DBInstance != nil {
+		status = utils.ReportedStatus("instance", output.DBInstance.DBInstanceStatus)
 	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("Database instance %s reboot triggered", state.DBInstanceIdentifier),
+			Message: fmt.Sprintf("Database instance %s reboot triggered%s", state.DBInstanceIdentifier, status),
 		}},
 	}, nil
 

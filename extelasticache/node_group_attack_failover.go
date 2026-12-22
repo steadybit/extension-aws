@@ -73,14 +73,18 @@ func (f elasticacheNodeGroupFailoverAttack) Start(ctx context.Context, state *El
 		NodeGroupId:        &state.NodeGroupID,
 		ReplicationGroupId: &state.ReplicationGroupID,
 	}
-	_, err = client.TestFailover(ctx, &input)
+	output, err := client.TestFailover(ctx, &input)
 	if err != nil {
 		return nil, extension_kit.ToError("Failed to fail over ElastiCache node group", err)
+	}
+	status := ""
+	if output != nil && output.ReplicationGroup != nil {
+		status = utils.ReportedStatus("replication group", output.ReplicationGroup.Status)
 	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("ElastiCache replication group %s for node group %s failover triggered", state.ReplicationGroupID, state.NodeGroupID),
+			Message: fmt.Sprintf("ElastiCache replication group %s for node group %s failover triggered%s", state.ReplicationGroupID, state.NodeGroupID, status),
 		}},
 	}, nil
 

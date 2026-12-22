@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"github.com/aws/aws-sdk-go-v2/service/rds"
+	"github.com/aws/aws-sdk-go-v2/service/rds/types"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/extension-kit/extutil"
 	"github.com/stretchr/testify/assert"
@@ -46,7 +47,7 @@ func TestStartInstanceStop(t *testing.T) {
 	api.On("StopDBInstance", mock.Anything, mock.MatchedBy(func(params *rds.StopDBInstanceInput) bool {
 		require.Equal(t, "dev-db", *params.DBInstanceIdentifier)
 		return true
-	}), mock.Anything).Return(nil, nil)
+	}), mock.Anything).Return(&rds.StopDBInstanceOutput{DBInstance: &types.DBInstance{DBInstanceStatus: new("stopping")}}, nil)
 	state := RdsInstanceAttackState{
 		DBInstanceIdentifier: "dev-db",
 		Account:              "42",
@@ -57,11 +58,13 @@ func TestStartInstanceStop(t *testing.T) {
 	}}
 
 	// When
-	_, err := action.Start(context.Background(), &state)
+	result, err := action.Start(context.Background(), &state)
 
 	// Then
 	assert.NoError(t, err)
 	api.AssertExpectations(t)
+	require.NotNil(t, result)
+	assert.Equal(t, `Database instance dev-db stop triggered; AWS reports the instance status "stopping"`, (*result.Messages)[0].Message)
 }
 
 func TestStartInstanceStopForwardStopError(t *testing.T) {

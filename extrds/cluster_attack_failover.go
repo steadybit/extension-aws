@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/extension-aws/v2/utils"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extutil"
@@ -65,14 +66,18 @@ func (f rdsClusterFailoverAttack) Start(ctx context.Context, state *RdsClusterAt
 	input := rds.FailoverDBClusterInput{
 		DBClusterIdentifier: &state.DBClusterIdentifier,
 	}
-	_, err = client.FailoverDBCluster(ctx, &input)
+	output, err := client.FailoverDBCluster(ctx, &input)
 	if err != nil {
 		return nil, extension_kit.ToError("Failed to failover database cluster", err)
+	}
+	status := ""
+	if output != nil && output.DBCluster != nil {
+		status = utils.ReportedStatus("cluster", output.DBCluster.Status)
 	}
 	return &action_kit_api.StartResult{
 		Messages: &[]action_kit_api.Message{{
 			Level:   extutil.Ptr(action_kit_api.Info),
-			Message: fmt.Sprintf("Database cluster %s failover triggered", state.DBClusterIdentifier),
+			Message: fmt.Sprintf("Database cluster %s failover triggered%s", state.DBClusterIdentifier, status),
 		}},
 	}, nil
 

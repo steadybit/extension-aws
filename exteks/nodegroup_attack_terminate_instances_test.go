@@ -12,6 +12,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/autoscaling"
 	autoscalingtypes "github.com/aws/aws-sdk-go-v2/service/autoscaling/types"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/aws/aws-sdk-go-v2/service/eks"
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
@@ -193,15 +194,21 @@ func TestStartTerminatesSelectedInstances(t *testing.T) {
 	ec2Api.On("TerminateInstances", mock.Anything, mock.MatchedBy(func(p *ec2.TerminateInstancesInput) bool {
 		require.ElementsMatch(t, []string{"i-1", "i-2"}, p.InstanceIds)
 		return true
-	})).Return(&ec2.TerminateInstancesOutput{}, nil)
+	})).Return(&ec2.TerminateInstancesOutput{TerminatingInstances: []ec2types.InstanceStateChange{
+		{InstanceId: aws.String("i-1"), PreviousState: &ec2types.InstanceState{Name: "running"}, CurrentState: &ec2types.InstanceState{Name: "shutting-down"}},
+		{InstanceId: aws.String("i-2"), PreviousState: &ec2types.InstanceState{Name: "terminated"}, CurrentState: &ec2types.InstanceState{Name: "terminated"}},
+	}}, nil)
 	attack := newAttack(new(eksApiMock), new(asgApiMock), ec2Api)
 	state := EksNodegroupTerminateInstancesAttackState{
 		ClusterName: "prod", NodegroupName: "workers", Account: "42", Region: "us-east-1",
 		InstanceIds: []string{"i-1", "i-2"},
 	}
-	_, err := attack.Start(context.Background(), &state)
+	result, err := attack.Start(context.Background(), &state)
 	assert.NoError(t, err)
 	ec2Api.AssertExpectations(t)
+	require.Len(t, *result.Messages, 3)
+	assert.Equal(t, `EC2 instance i-1 changed from "running" to "shutting-down".`, (*result.Messages)[1].Message)
+	assert.Equal(t, action_kit_api.Warn, *(*result.Messages)[2].Level)
 }
 
 func TestStartErrorsWhenNoInstancesSelected(t *testing.T) {
