@@ -38,7 +38,7 @@ require (
 	github.com/sosodev/duration v1.4.0
 	github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2
 	github.com/steadybit/action-kit/go/action_kit_sdk v1.4.4
-	github.com/steadybit/action-kit/go/action_kit_test v1.4.18
+	github.com/steadybit/action-kit/go/action_kit_test v1.4.19
 	github.com/steadybit/discovery-kit/go/discovery_kit_api v1.9.0
 	github.com/steadybit/discovery-kit/go/discovery_kit_commons v0.3.2
 	github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.6.1
