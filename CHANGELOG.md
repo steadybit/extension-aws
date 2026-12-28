@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat(chart): optional NetworkPolicy that only admits the Steadybit agent to the extension port (`networkPolicy.create` or `global.networkPolicy.create`, off by default)
+
 ## v2.5.5
 
 - fix: the DynamoDB attack "Change read/write table capacity" reports that the table is throttled only once AWS has applied the reduced capacity, instead of as soon as AWS accepted the request

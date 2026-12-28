@@ -1,0 +1,21 @@
+templates:
+  - networkpolicy.yaml
+tests:
+  - it: should not render by default
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: manifest should match snapshot when created
+    set:
+      networkPolicy:
+        create: true
+    asserts:
+      - matchSnapshot: {}
+  - it: should render when created globally
+    set:
+      global:
+        networkPolicy:
+          create: true
+    asserts:
+      - hasDocuments:
+          count: 1
