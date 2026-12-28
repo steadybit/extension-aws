@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.5.5
+## Unreleased
 
 - fix: the DynamoDB attack "Change read/write table capacity" reports that the table is throttled only once AWS has applied the reduced capacity, instead of as soon as AWS accepted the request
 - fix: on stop, the DynamoDB attack "Change read/write table capacity" waits up to 20 seconds until AWS has restored the capacity. If it isn't restored by then, the attack reports an error, so the agent retries the stop
