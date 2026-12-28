@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.5.5
 
 - fix: the DynamoDB attack "Change read/write table capacity" reports that the table is throttled only once AWS has applied the reduced capacity, instead of as soon as AWS accepted the request
 - fix: on stop, the DynamoDB attack "Change read/write table capacity" waits up to 20 seconds until AWS has restored the capacity. If it isn't restored by then, the attack reports an error, so the agent retries the stop
@@ -8,6 +8,12 @@
 - fix: attacks that only trigger a change in AWS report what AWS answered: the EC2 instance states before and after the request ("Change instance state", "Trigger EKS node group instance termination"), the current status ("Trigger DB cluster failover", "Trigger DB instance reboot", "Trigger DB instance stop", "Trigger ElastiCache failover", "Stop task") or the cluster operation ("Trigger MSK broker reboot"). They still don't wait for the change
 - fix: "Change instance state" and "Trigger EKS node group instance termination" log a warning if an instance was already in the requested state, so the request changed nothing
 - fix: "Trigger DB instance stop" reports that the stop is triggered, not that the instance is stopped
+
+### Dependency updates
+
+- github.com/aws/aws-sdk-go-v2/* (34 modules)
+- github.com/aws/smithy-go v1.29.0 → v1.31.2
+- github.com/steadybit/action-kit/go/action_kit_test v1.4.18 → v1.4.19
 
 ## v2.5.4
 
