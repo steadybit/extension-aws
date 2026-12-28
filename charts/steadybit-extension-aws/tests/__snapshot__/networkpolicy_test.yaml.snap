@@ -1,0 +1,25 @@
+manifest should match snapshot when created:
+  1: |
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: RELEASE-NAME-steadybit-extension-aws
+      namespace: NAMESPACE
+    spec:
+      ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                  steadybit.com/agent: "true"
+          ports:
+            - port: 8085
+              protocol: TCP
+        - ports:
+            - port: 8086
+              protocol: TCP
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: RELEASE-NAME
+          app.kubernetes.io/name: steadybit-extension-aws
+      policyTypes:
+        - Ingress
