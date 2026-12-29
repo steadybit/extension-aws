@@ -51,6 +51,7 @@ dockers_v2:
       - '{{ envOrDefault "IMAGE_REPOSITORY" "ghcr.io/steadybit/extension-aws" }}'
     tags:
       - '{{ envOrDefault "IMAGE_TAG" .Version }}'
+      - '{{ envOrDefault "IMAGE_TAG_ALIAS" "" }}'
     platforms:
       - '{{ if ne (envOrDefault "IMAGE_ARCH" "amd64") "amd64" }}{{ else }}linux/amd64{{ end }}'
       - '{{ if ne (envOrDefault "IMAGE_ARCH" "arm64") "arm64" }}{{ else }}linux/arm64{{ end }}'
