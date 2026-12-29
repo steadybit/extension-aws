@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: release binaries are no longer built with coverage instrumentation; it was meant for e2e test builds only
 - feat(chart): optional NetworkPolicy that only admits the Steadybit agent to the extension port (`networkPolicy.create` or `global.networkPolicy.create`, off by default)
 
 ## v2.5.5
