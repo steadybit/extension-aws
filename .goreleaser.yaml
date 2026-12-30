@@ -40,6 +40,8 @@ checksum:
 snapshot:
   version_template: "{{ incpatch .Version }}-{{ .CommitTimestamp }}-next"
 changelog:
+  # Only a release needs the notes.
+  disable: '{{ envOrDefault "RELEASE_DISABLED" "false" }}'
   sort: asc
   filters:
     exclude:
