@@ -1,31 +1,10 @@
 # syntax=docker/dockerfile:1
 
-##
-## Build
-##
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
-
-RUN apk add --no-cache git make
-COPY --from=goreleaser/goreleaser:v2.18.3 /usr/bin/goreleaser /usr/bin/goreleaser
-
-ARG TARGETOS
-ARG TARGETARCH
-ARG BUILD_WITH_COVERAGE
-ARG BUILD_SNAPSHOT=true
-ARG SKIP_LICENSES_REPORT=false
-ARG VERSION=unknown
-ARG REVISION=unknown
-
-WORKDIR /app
-
-COPY . .
-RUN GOOS=$TARGETOS GOARCH=$TARGETARCH goreleaser build --snapshot="${BUILD_SNAPSHOT}" --single-target -o extension
-
-##
-## Runtime
-##
+# Built by goreleaser (dockers_v2): the build context holds the binaries goreleaser compiled, one directory
+# per platform, and the files listed as extra_files. Nothing is compiled here. Use `make container` locally.
 FROM alpine:3.25
 
+ARG TARGETPLATFORM
 ARG VERSION=unknown
 ARG REVISION=unknown
 
@@ -46,8 +25,8 @@ USER $USER_UID
 
 WORKDIR /
 
-COPY --from=build /app/extension /extension
-COPY --from=build /app/licenses /licenses
+COPY $TARGETPLATFORM/extension-aws /extension
+COPY licenses /licenses
 
 EXPOSE 8085
 EXPOSE 8086

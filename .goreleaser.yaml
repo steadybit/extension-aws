@@ -7,6 +7,7 @@ before:
 
 release:
   prerelease: "false"
+  disable: '{{ envOrDefault "RELEASE_DISABLED" "false" }}'
 
 git:
   ignore_tags:
@@ -39,11 +40,38 @@ checksum:
 snapshot:
   version_template: "{{ incpatch .Version }}-{{ .CommitTimestamp }}-next"
 changelog:
+  # Only a release needs the notes.
+  disable: '{{ envOrDefault "RELEASE_DISABLED" "false" }}'
   sort: asc
   filters:
     exclude:
       - '^docs:'
       - '^test:'
+
+dockers_v2:
+  - images:
+      - '{{ envOrDefault "IMAGE_REPOSITORY" "ghcr.io/steadybit/extension-aws" }}'
+    tags:
+      - '{{ envOrDefault "IMAGE_TAG" .Version }}'
+      - '{{ envOrDefault "IMAGE_TAG_ALIAS" "" }}'
+    platforms:
+      - '{{ if ne (envOrDefault "IMAGE_ARCH" "amd64") "amd64" }}{{ else }}linux/amd64{{ end }}'
+      - '{{ if ne (envOrDefault "IMAGE_ARCH" "arm64") "arm64" }}{{ else }}linux/arm64{{ end }}'
+    extra_files:
+      - licenses
+    labels:
+      org.opencontainers.image.created: "{{ .Date }}"
+      org.opencontainers.image.description: "A Steadybit discovery and action implementation to inject faults into various AWS services."
+      org.opencontainers.image.licenses: "MIT"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.source: "https://github.com/steadybit/extension-aws"
+      org.opencontainers.image.title: "extension-aws"
+      org.opencontainers.image.url: "https://github.com/steadybit/extension-aws"
+      org.opencontainers.image.version: '{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}'
+    build_args:
+      VERSION: "{{ .Version }}"
+      REVISION: "{{ .FullCommit }}"
+      APT_REFRESH: '{{ envOrDefault "APT_REFRESH" "" }}'
 
 nfpms:
   - package_name: "steadybit-extension-aws"

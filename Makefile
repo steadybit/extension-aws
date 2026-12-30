@@ -84,7 +84,11 @@ run: tidy build
 ## container: build the container image
 .PHONY: container
 container:
-	docker build --build-arg BUILD_WITH_COVERAGE="true" --build-arg SKIP_LICENSES_REPORT="true" -t extension-aws:latest .
+	BUILD_WITH_COVERAGE=true SKIP_LICENSES_REPORT=true IMAGE_REPOSITORY=extension-aws IMAGE_TAG=latest \
+		IMAGE_ARCH=$$(docker version --format '{{.Server.Arch}}') \
+		GORELEASER_CURRENT_TAG=$$(git describe --tags --abbrev=0 --match='v[0-9]*.[0-9]*.[0-9]*') \
+		goreleaser release --clean --snapshot --skip=sign,archive,nfpm,sbom
+	docker tag extension-aws:latest-$$(docker version --format '{{.Server.Arch}}') extension-aws:latest
 
 ## linuxpkg: build the linux packages
 .PHONY: linuxpkg

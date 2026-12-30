@@ -19,9 +19,10 @@ concurrency:
 
 jobs:
   extension-ci:
-    uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@main # NOSONAR githubactions:S7637 - our own action
+    uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@feat/goreleaser-image-build # NOSONAR githubactions:S7637 - our own action
     with:
       build_linux_packages: true
+      build_images_with_goreleaser: true
       VERSION_BUMPER_APPID: ${{ vars.GH_APP_STEADYBIT_APP_ID }}
       restart_test_environments: true
     secrets:
